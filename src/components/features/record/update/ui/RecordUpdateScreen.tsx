@@ -12,7 +12,6 @@ import {
 import { useRecordSubmit } from "../../editor/hooks/useRecordSubmit";
 import { useRouter } from "next/router";
 import { useRecordUpdateInit } from "../hooks/useRecordUpdateInit";
-import { DRAFT_KEY } from "@/shared/constants/draftKeys";
 import { ResponsiveLayout } from "@/components/commons/layout";
 
 export default function RecordUpdateScreen() {
@@ -25,16 +24,16 @@ export default function RecordUpdateScreen() {
       : undefined;
 
   const { onSubmitValid, isBusy } = useRecordSubmit({ mode: "update", recordId });
-  const draftKey = me?.id && recordId ? DRAFT_KEY.record.update(me.id, recordId) : null;
-  const { form, ...editorProps } = useRecordEditorForm((values) =>
-    onSubmitValid(values, clearDraft),
-  );
+  const { form, ...editorProps } = useRecordEditorForm(async (values) => {
+    if (!ready || loading || error || isCheckingDraft) return;
+    await onSubmitValid(values, clearDraft);
+  });
 
-  const { record, loading, error, ready } = useRecordUpdateInit(recordId, form, draftKey);
+  const { record, loading, error, ready, draftKey } = useRecordUpdateInit(recordId, form, me?.id);
   const { onTempSave, hasUnsavedChanges, isSavingDraft, isCheckingDraft, clearDraft } =
     useRecordDraft({ form, draftKey, ready });
-  const disabled = !draftKey || isCheckingDraft || isBusy || form.formState.isSubmitting;
-  const isFormLoading = !router.isReady || loading || (!!draftKey && !ready);
+  const disabled = !ready || isCheckingDraft || isBusy || form.formState.isSubmitting;
+  const isFormLoading = !router.isReady || loading || !ready;
 
   if (router.isReady && !recordId) {
     return (
@@ -45,12 +44,21 @@ export default function RecordUpdateScreen() {
       />
     );
   }
-  if (router.isReady && !loading && !ready && (error || record?.id !== recordId)) {
+  if (router.isReady && !loading && (error || record?.id !== recordId)) {
     return (
       <PageFallback
         label="Edit Record"
         fallbackHref="/feelog"
         message={error ? "기록을 불러오지 못했어요" : "기록을 찾을 수 없어요"}
+      />
+    );
+  }
+  if (router.isReady && !loading && !draftKey) {
+    return (
+      <PageFallback
+        label="Edit Record"
+        fallbackHref={`/feelog/${recordId}`}
+        message="작성자만 기록을 수정할 수 있어요."
       />
     );
   }
