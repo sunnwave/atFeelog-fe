@@ -1,32 +1,22 @@
-import Link from "next/link";
 import { useRecoilValue } from "recoil";
 import BottomNavItem from "./BottomNavItem";
 import { Plus, User } from "lucide-react";
 import Avatar from "@/components/ui/avatar/Avatar";
 import { Button } from "@/components/ui/button/Button";
-import { useNavigation } from "@/shared/hooks/ui/useNavigation";
-import { useConfirmPreset } from "@/shared/hooks/ui/useConfirmPreset";
 import { BOTTOM_NAV_ITEMS } from "@/shared/constants";
 import { loggedInUserState } from "@/shared/stores";
 import { useRouter } from "next/router";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 export default function BottomNav() {
   const router = useRouter();
   const me = useRecoilValue(loggedInUserState);
   const isLoggedIn = !!me;
 
-  const { onClickNavigation } = useNavigation();
-  const { openConfirmPreset } = useConfirmPreset();
+  const requireAuth = useRequireAuth();
 
   const onClickWrite = () => {
-    if (!isLoggedIn) {
-      openConfirmPreset("loginRequired", {
-        onConfirm: onClickNavigation("/login"),
-      });
-      return;
-    }
-
-    router.push("/feelog/new");
+    requireAuth(() => router.push("/feelog/new"), "/feelog/new");
   };
 
   return (

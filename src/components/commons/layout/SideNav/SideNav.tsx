@@ -17,6 +17,7 @@ import { loggedInUserState } from "@/shared/stores";
 import { useRouter } from "next/router";
 import Avatar from "@/components/ui/avatar/Avatar";
 import { getLoginHref } from "@/shared/utils/loginRedirect";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 export default function SideNav() {
   const router = useRouter();
@@ -30,17 +31,12 @@ export default function SideNav() {
 
   const { onClickNavigation } = useNavigation();
   const { openConfirmPreset } = useConfirmPreset();
+  const requireAuth = useRequireAuth();
 
   const { onLogoutUser } = useLogoutUser();
 
   const onClickWrite = () => {
-    if (!isLoggedIn) {
-      openConfirmPreset("loginRequired", {
-        onConfirm: onClickNavigation("/login"),
-      });
-      return;
-    }
-    router.push("/feelog/new");
+    requireAuth(() => router.push("/feelog/new"), "/feelog/new");
   };
 
   const onClickLogout = () => {

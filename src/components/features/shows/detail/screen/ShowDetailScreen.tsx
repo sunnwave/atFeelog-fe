@@ -17,6 +17,7 @@ import ShowDetailSkeleton from "./ShowDetailSkeleton";
 import { PageFallback } from "@/components/ui/feedback";
 import { useIsPerformanceSubscribed } from "../hooks/useIsPerformanceSubscribed";
 import { useToggleShowSave } from "@/shared/hooks/show/useToggleShowSave";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 type Tab = "intro" | "records";
 
@@ -32,7 +33,7 @@ export default function ShowDetailScreen(): JSX.Element {
   const { detail, loading, error } = useFetchShowDetail(id);
   const { isSubscribed } = useIsPerformanceSubscribed(id);
   const { toggle } = useToggleShowSave();
-
+  const requireAuth = useRequireAuth();
   const [tab, setTab] = useState<Tab>("intro");
 
   if (loading) return <ShowDetailSkeleton />;
@@ -67,7 +68,7 @@ export default function ShowDetailScreen(): JSX.Element {
           <ShowDetailInfo
             detail={detail}
             liked={isSubscribed}
-            onLikeToggle={() => toggle(id)}
+            onLikeToggle={() => requireAuth(() => toggle(id))}
           />
 
           <ShowTicketLinks links={detail.ticketLinks} />

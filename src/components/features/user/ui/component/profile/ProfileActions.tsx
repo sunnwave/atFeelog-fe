@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button/Button";
 import { useRouter } from "next/router";
 import FollowButton from "@/components/ui/button/FollowButton";
 import { useToggleFollow, useIsConnected } from "@/shared/hooks/user";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 type ProfileActionsProps = {
   isMe: boolean;
@@ -17,6 +18,7 @@ export default function ProfileActions({ isMe, userId }: ProfileActionsProps) {
 
   const { isConnected } = useIsConnected(userId);
   const { onToggleFollow } = useToggleFollow();
+  const requireAuth = useRequireAuth();
 
   if (isMe) {
     return (
@@ -37,7 +39,7 @@ export default function ProfileActions({ isMe, userId }: ProfileActionsProps) {
     <div className="flex gap-2 shrink-0">
       <FollowButton
         isFollowing={isConnected}
-        onFollow={() => onToggleFollow(userId)}
+        onFollow={() => requireAuth(() => onToggleFollow(userId))}
       />
     </div>
   );

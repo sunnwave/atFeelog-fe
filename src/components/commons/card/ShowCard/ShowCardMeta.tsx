@@ -1,6 +1,7 @@
 import { Performance } from "@/shared/types/performance";
 import { useToggleShowSave } from "@/shared/hooks/show/useToggleShowSave";
 import BookmarkButton from "@/components/ui/button/BookmarkButton";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 export default function ShowCardMeta({
   p,
@@ -9,6 +10,7 @@ export default function ShowCardMeta({
   p: Performance;
   isSaved?: boolean;
 }) {
+  const requireAuth = useRequireAuth();
   const { toggle } = useToggleShowSave();
   return (
     <div
@@ -39,7 +41,7 @@ export default function ShowCardMeta({
         )}
         <BookmarkButton
           isSaved={isSaved}
-          onToggle={() => toggle(p.mt20id).catch(() => {})}
+          onToggle={() => requireAuth(() => toggle(p.mt20id).catch(() => {}))}
           className="ml-4 @card-md:ml-6"
         />
       </div>

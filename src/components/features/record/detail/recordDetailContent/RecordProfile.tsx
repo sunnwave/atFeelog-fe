@@ -7,6 +7,7 @@ import { User } from "@/api/adapters/types/user";
 import FollowButton from "@/components/ui/button/FollowButton";
 import { useIsConnected } from "@/shared/hooks/user/useIsConnected";
 import { useToggleFollow } from "@/shared/hooks/user";
+import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 
 type RecordWithUser = (RecordDetail | RecordSummary) & { user: User };
 
@@ -19,6 +20,7 @@ export default function RecordProfile({
 }): JSX.Element {
   const { isConnected } = useIsConnected(record.user.id);
   const { onToggleFollow } = useToggleFollow();
+  const requireAuth = useRequireAuth();
 
   return (
     <div
@@ -41,7 +43,7 @@ export default function RecordProfile({
       </div>
       <FollowButton
         isFollowing={isConnected}
-        onFollow={() => onToggleFollow(record.user.id)}
+        onFollow={() => requireAuth(() => onToggleFollow(record.user.id))}
       />
     </div>
   );
