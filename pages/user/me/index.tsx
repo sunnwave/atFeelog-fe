@@ -20,3 +20,5 @@ export default function MyProfilePage() {
 
   return <UserProfileSkeleton />;
 }
+
+MyProfilePage.requireAuth = true;
