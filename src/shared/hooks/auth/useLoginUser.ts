@@ -22,6 +22,19 @@ type LoginUserForm = {
   password: string;
 };
 
+function getRedirectPath(redirect: string | undefined, origin: string) {
+  if (!redirect?.startsWith("/") || redirect.startsWith("//")) return "/";
+
+  try {
+    const url = new URL(redirect, origin);
+    if (url.origin !== origin || url.pathname.startsWith("//")) return "/";
+
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "/";
+  }
+}
+
 export default function useLoginUser() {
   const [loginUser, { loading, error: mutationError }] = useMutation<
     Pick<IMutation, "loginUser">,
@@ -34,14 +47,7 @@ export default function useLoginUser() {
   const { error, success } = useToast();
 
   const router = useRouter();
-  const redirectRaw = router.query.redirect;
-
-  const redirect =
-    typeof redirectRaw === "string"
-      ? redirectRaw
-      : Array.isArray(redirectRaw)
-      ? redirectRaw[0]
-      : undefined;
+  const { redirect } = router.query;
 
   const { run: fetchMe } = useFetchUserLoggedInLazy();
 
@@ -71,8 +77,11 @@ export default function useLoginUser() {
       setLoggedInUser(me);
       success("로그인에 성공했습니다👐🏻✨");
 
-      // TODO: 이전 페이지로 이동
-      router.push(redirect || "/");
+      const destination = getRedirectPath(
+        Array.isArray(redirect) ? redirect[0] : redirect,
+        window.location.origin,
+      );
+      void router.push(destination);
     } catch (err) {
       if (err instanceof Error) {
         error(err.message || "로그인에 실패했습니다😢");
