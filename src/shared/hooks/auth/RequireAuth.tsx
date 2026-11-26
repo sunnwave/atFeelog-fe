@@ -5,6 +5,7 @@ import { useRecoilValue } from "recoil";
 import { useToast } from "@/components/commons/toast/ToastProvider";
 import { LoadingIndicator } from "@/components/ui/feedback";
 import { authInitializedState, loggedInUserState } from "@/shared/stores";
+import { getLoginHref } from "@/shared/utils/loginRedirect";
 
 export default function RequireAuth({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
     redirectingFrom.current = redirect;
 
     void router
-      .replace({ pathname: "/login", query: { redirect } })
+      .replace(getLoginHref(redirect))
       .then((navigated) => {
         if (redirectingFrom.current !== redirect) return;
 

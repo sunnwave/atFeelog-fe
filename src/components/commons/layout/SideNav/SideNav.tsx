@@ -1,6 +1,7 @@
 import { useRecoilValue } from "recoil";
 
 import Image from "next/image";
+import Link from "next/link";
 import NavItem from "./NavItem";
 import LogoWordmark from "@/components/ui/logo/LogoWordmark";
 
@@ -15,11 +16,17 @@ import useLogoutUser from "@/shared/hooks/auth/useLogoutUser";
 import { loggedInUserState } from "@/shared/stores";
 import { useRouter } from "next/router";
 import Avatar from "@/components/ui/avatar/Avatar";
+import { getLoginHref } from "@/shared/utils/loginRedirect";
 
 export default function SideNav() {
   const router = useRouter();
   const me = useRecoilValue(loggedInUserState);
   const isLoggedIn = !!me;
+  const isAuthPage =
+    router.pathname === "/login" || router.pathname.startsWith("/login/");
+  const loginHref =
+    router.isReady && !isAuthPage ? getLoginHref(router.asPath) : "/login";
+  const profileHref = me?.id ? `/user/${me.id}` : loginHref;
 
   const { onClickNavigation } = useNavigation();
   const { openConfirmPreset } = useConfirmPreset();
@@ -54,16 +61,25 @@ export default function SideNav() {
           <LogoWordmark size="md" />
         </span>
       </div>
-
       {/* profile entry */}
-      <div className="flex items-center border-b-[1.5px] py-3">
+
+      <Link
+        href={profileHref}
+        aria-label={me?.id ? `${me.name} 프로필` : "로그인해주세요"}
+        className="flex w-full items-center border-b-[1.5px] py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
         <div className="w-16 flex justify-center shrink-0">
-          <Avatar user={me} size="sm" clickable />
+          <Avatar user={me} size="sm" />
         </div>
-        <span className="hidden group-hover:inline truncate text-sm font-semibold leading-tight text-foreground whitespace-nowrap">
-          {isLoggedIn ? `${me!.name}` : "로그인해주세요"}
-        </span>
-      </div>
+        <div className="flex flex-col gap-0.5 overflow-hidden">
+          <span className="hidden group-hover:inline truncate text-sm font-semibold leading-tight text-foreground whitespace-nowrap">
+            {isLoggedIn ? `${me!.name}` : "로그인해주세요"}
+          </span>
+          <span className="hidden group-hover:inline truncate text-xs leading-tight text-muted-foreground">
+            {isLoggedIn ? `내 프로필 보기 →` : "로그인하기 →"}
+          </span>
+        </div>
+      </Link>
 
       <NavItem
         nav={WRITE_NAV_ITEM}

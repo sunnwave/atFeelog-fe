@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import { useRecoilState, useSetRecoilState } from "recoil";
 import { useFetchUserLoggedInLazy } from "./useFetchUserLoggedInLazy";
 import { accessTokenState, loggedInUserState } from "@/shared/stores";
+import { getRedirectPath } from "@/shared/utils/loginRedirect";
 
 const LOGIN_USER = gql`
   mutation loginUser($email: String!, $password: String!) {
@@ -21,19 +22,6 @@ type LoginUserForm = {
   email: string;
   password: string;
 };
-
-function getRedirectPath(redirect: string | undefined, origin: string) {
-  if (!redirect?.startsWith("/") || redirect.startsWith("//")) return "/";
-
-  try {
-    const url = new URL(redirect, origin);
-    if (url.origin !== origin || url.pathname.startsWith("//")) return "/";
-
-    return `${url.pathname}${url.search}${url.hash}`;
-  } catch {
-    return "/";
-  }
-}
 
 export default function useLoginUser() {
   const [loginUser, { loading, error: mutationError }] = useMutation<
