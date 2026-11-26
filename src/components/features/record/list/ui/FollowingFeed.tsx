@@ -1,6 +1,6 @@
 import { ResponsiveGrid } from "@/components/commons/layout";
 import { useRecoilValue } from "recoil";
-import { loggedInUserState } from "@/shared/stores";
+import { authInitializedState, loggedInUserState } from "@/shared/stores";
 import { useFetchLikedBoardIds } from "@/shared/hooks/record/useFetchLikedBoardIds";
 import { useFetchFollowingFeed } from "../hooks/queries/useFetchFollowingFeed";
 import { RecordPosterCard } from "@/components/commons/card";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/feedback";
 import { EMPTY_MESSAGES, ERROR_MESSAGES } from "@/shared/constants/messages";
 import { Button } from "@/components/ui/button/Button";
+import { getLoginHref } from "@/shared/utils/loginRedirect";
 
 export default function FollowingFeed({
   filter = {},
@@ -22,16 +23,18 @@ export default function FollowingFeed({
   filter?: RecordFilterVars;
 }): JSX.Element {
   const router = useRouter();
+  const initialized = useRecoilValue(authInitializedState);
   const me = useRecoilValue(loggedInUserState);
-  const { isLiked } = useFetchLikedBoardIds(me?.id);
+  const userId = initialized ? me?.id : undefined;
+  const { isLiked } = useFetchLikedBoardIds(userId);
 
   const filterKey = `${filter.search ?? ""}|${filter.startDate ?? ""}|${filter.endDate ?? ""}|${filter.sort ?? ""}`;
 
   const { records, loading, data, refetch, fetchMore, error } =
-    useFetchFollowingFeed(filter);
+    useFetchFollowingFeed(filter, !userId);
 
   const { sentinelRef, isLoading } = useApolloInfiniteScroll({
-    data,
+    data: userId ? data : undefined,
     fetchMore,
     getLength: (d) => d.fetchFollowingFeed?.length ?? 0,
     mergeResult: (prev, next) => ({
@@ -47,6 +50,19 @@ export default function FollowingFeed({
 
   const { handleRetry, isRetrying } = useRetry(refetch);
 
+  if (!initialized) return <CardGridSkeleton showMeta />;
+  if (!userId)
+    return (
+      <EmptyState {...EMPTY_MESSAGES.record.login_required}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void router.push(getLoginHref(router.asPath))}
+        >
+          로그인하기
+        </Button>
+      </EmptyState>
+    );
   const empty = records.length === 0;
   if ((loading && empty) || isRetrying) return <CardGridSkeleton showMeta />;
   if (error)
