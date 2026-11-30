@@ -4,6 +4,7 @@ import {
   IMutationLikeBoardArgs as ILegacyLikeArgs,
 } from "@/api/graphql/generated/types";
 import {
+  ILikeBoardResponse,
   IMutation as INewMutation,
   IMutationLikeBoardArgs as INewLikeArgs,
   IQuery,
@@ -89,12 +90,16 @@ export const useToggleRecordLike = () => {
 
   const isPending = useRef(false);
 
-  const toggle = async (recordId: string) => {
+  const toggle = async (recordId: string, optimisticLike?: ILikeBoardResponse) => {
     if (isPending.current) return;
     isPending.current = true;
     try {
       const result = await toggleRecordLike({
         variables: { boardId: recordId },
+        optimisticResponse:
+          IS_NEW_API && optimisticLike
+            ? { likeBoard: { ...optimisticLike, __typename: "LikeBoardResponse" } }
+            : undefined,
       });
       if (result.errors?.length) {
         error(
