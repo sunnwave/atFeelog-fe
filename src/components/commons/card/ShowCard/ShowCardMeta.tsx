@@ -41,7 +41,9 @@ export default function ShowCardMeta({
         )}
         <BookmarkButton
           isSaved={isSaved}
-          onToggle={() => requireAuth(() => toggle(p.mt20id).catch(() => {}))}
+          onToggle={() =>
+            requireAuth(() => toggle(p.mt20id).catch(() => {})) ?? false
+          }
           className="ml-4 @card-md:ml-6"
         />
       </div>
