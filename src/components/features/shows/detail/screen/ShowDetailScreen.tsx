@@ -67,8 +67,8 @@ export default function ShowDetailScreen(): JSX.Element {
         <div className="w-full flex flex-col gap-3 @lg:p-3 @lg:grid @lg:grid-cols-[5fr_2fr] @lg:items-start @lg:gap-5">
           <ShowDetailInfo
             detail={detail}
-            liked={isSubscribed}
-            onLikeToggle={() => requireAuth(() => toggle(id))}
+            isSaved={isSubscribed}
+            onSaveToggle={() => requireAuth(() => toggle(id)) ?? false}
           />
 
           <ShowTicketLinks links={detail.ticketLinks} />

@@ -47,15 +47,9 @@ const mockDetailNoPoster: PerformanceDetail = {
 
 // ─── Interactive wrapper ────────────────────────────────────────────────────────
 
-function LikeWrapper({ detail }: { detail: PerformanceDetail }) {
-  const [liked, setLiked] = useState(false);
-  return (
-    <ShowDetailInfo
-      detail={detail}
-      liked={liked}
-      onLikeToggle={() => setLiked((v) => !v)}
-    />
-  );
+function SaveWrapper({ detail }: { detail: PerformanceDetail }) {
+  const [saved, setSaved] = useState(false);
+  return <ShowDetailInfo detail={detail} isSaved={saved} onSaveToggle={setSaved} />;
 }
 
 // ─── Meta ──────────────────────────────────────────────────────────────────────
@@ -75,13 +69,13 @@ type Story = StoryObj<typeof ShowDetailInfo>;
 /** 공연중 상태. 찜하기 버튼을 누르면 상태가 토글됩니다. */
 export const Playing: Story = {
   name: "공연중 — 찜 토글 가능",
-  render: () => <LikeWrapper detail={mockDetail} />,
+  render: () => <SaveWrapper detail={mockDetail} />,
 };
 
 /** 공연예정 상태 배지 확인. */
 export const Upcoming: Story = {
   name: "공연예정",
-  render: () => <LikeWrapper detail={mockDetailUpcoming} />,
+  render: () => <SaveWrapper detail={mockDetailUpcoming} />,
 };
 
 /** 찜한 상태로 시작. */
@@ -89,12 +83,12 @@ export const Liked: Story = {
   name: "찜한 상태",
   args: {
     detail: mockDetail,
-    liked: true,
+    isSaved: true,
   },
 };
 
 /** 포스터 이미지 없는 경우. */
 export const NoPoster: Story = {
   name: "포스터 없음",
-  render: () => <LikeWrapper detail={mockDetailNoPoster} />,
+  render: () => <SaveWrapper detail={mockDetailNoPoster} />,
 };

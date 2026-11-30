@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LabelBadge from "@/components/ui/badge/LabelBadge";
 import { PerformanceDetail } from "@/shared/types/performance";
 import ShowInfoList from "./ShowInfoList";
@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button/Button";
 
 type ShowDetailInfoProps = {
   detail: PerformanceDetail;
-  liked?: boolean;
-  onLikeToggle?: () => void | Promise<unknown>;
+  isSaved?: boolean;
+  onSaveToggle?: (nextSaved: boolean) => void | Promise<unknown> | false;
 };
 
 const STATUS_VARIANT: Record<string, "light" | "point" | "muted"> = {
@@ -21,23 +21,35 @@ const STATUS_VARIANT: Record<string, "light" | "point" | "muted"> = {
 
 export default function ShowDetailInfo({
   detail,
-  liked,
-  onLikeToggle,
+  isSaved,
+  onSaveToggle,
 }: ShowDetailInfoProps) {
   const badgeVariant = STATUS_VARIANT[detail.status ?? "공연완료"];
 
-  const [optimisticLiked, setOptimisticLiked] = useState(liked ?? false);
+  const [saved, setSaved] = useState(isSaved ?? false);
+  const savePending = useRef(false);
 
   useEffect(() => {
-    setOptimisticLiked(liked ?? false);
-  }, [liked]);
+    setSaved(isSaved ?? false);
+  }, [isSaved]);
 
-  const handleLikeClick = () => {
-    const previousLiked = optimisticLiked;
-    setOptimisticLiked(!previousLiked);
-    Promise.resolve(onLikeToggle?.()).catch(() => {
-      setOptimisticLiked(previousLiked);
-    });
+  const handleSaveClick = async () => {
+    if (savePending.current) return;
+
+    const previousSaved = saved;
+    savePending.current = true;
+
+    try {
+      const result = onSaveToggle?.(!previousSaved);
+      if (result === false) return;
+
+      setSaved(!previousSaved);
+      if (result) await result;
+    } catch {
+      setSaved(previousSaved);
+    } finally {
+      savePending.current = false;
+    }
   };
 
   return (
@@ -65,15 +77,15 @@ export default function ShowDetailInfo({
           <ShowInfoList detail={detail} className="" />
           <Button
             aria-label="북마크"
-            onClick={handleLikeClick}
+            onClick={handleSaveClick}
             className={cn(
               "w-full active:bg-transparent",
-              optimisticLiked ? "text-point" : "",
+              saved ? "text-point" : "",
             )}
             variant="outline"
           >
-            <Bookmark fill={optimisticLiked ? "currentColor" : "none"} />
-            {optimisticLiked ? "찜한 공연" : "찜하기"}
+            <Bookmark fill={saved ? "currentColor" : "none"} />
+            {saved ? "찜한 공연" : "찜하기"}
           </Button>
         </div>
       </div>
