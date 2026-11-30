@@ -25,7 +25,6 @@ export default function RecordDetailScreen(): JSX.Element | null {
       : undefined;
 
   const me = useRecoilValue(loggedInUserState);
-  const isLoggedIn = !!me;
 
   const { record, loading, error } = useFetchRecord(recordId);
 
@@ -70,11 +69,7 @@ export default function RecordDetailScreen(): JSX.Element | null {
       />
     );
 
-  const isWriter = !!(
-    isLoggedIn &&
-    record &&
-    (me.id === record.user.id || me.name === record.user.name)
-  );
+  const isWriter = !!me?.id && me.id === record.user.id;
   const images = (record.images ?? []).filter((v): v is string => !!v);
   const hasImages = images.length > 0;
 

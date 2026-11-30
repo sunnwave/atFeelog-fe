@@ -4,20 +4,24 @@ import { RecordEditFormValues } from "../../model";
 import { useEffect, useState } from "react";
 import { stripMetaFromContents } from "../../lib";
 import { toDateInputValue } from "@/shared/utils";
+import { DRAFT_KEY } from "@/shared/constants/draftKeys";
 
 export const useRecordUpdateInit = (
   boardId: string | undefined,
   form: UseFormReturn<RecordEditFormValues>,
-  initializationKey: string | null,
+  userId: string | undefined,
 ) => {
   const { record, loading, error } = useFetchRecord(boardId);
+  const draftKey =
+    boardId && userId && record?.id === boardId && record.user?.id === userId
+      ? DRAFT_KEY.record.update(userId, boardId)
+      : null;
   const [initializedKey, setInitializedKey] = useState<string | null>(null);
-  const ready = initializationKey !== null && initializedKey === initializationKey;
+  const ready = draftKey !== null && initializedKey === draftKey;
   const { reset } = form;
 
   useEffect(() => {
-    if (!initializationKey || ready || loading || error) return;
-    if (!record || record.id !== boardId) return;
+    if (!record || !draftKey || ready || loading || error) return;
 
     const contents = stripMetaFromContents(record.contents);
 
@@ -36,8 +40,8 @@ export const useRecordUpdateInit = (
       images: (record.images ?? []).filter((v): v is string => !!v?.trim()),
     });
 
-    setInitializedKey(initializationKey);
-  }, [boardId, record, reset, initializationKey, ready, loading, error]);
+    setInitializedKey(draftKey);
+  }, [record, reset, draftKey, ready, loading, error]);
 
-  return { record, loading, error, ready };
+  return { record, loading, error, ready, draftKey };
 };

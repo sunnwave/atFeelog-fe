@@ -5,3 +5,4 @@ export default function RecordUpdatePage() {
 }
 
 RecordUpdatePage.noBottomNav = true;
+RecordUpdatePage.requireAuth = true;

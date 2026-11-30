@@ -14,11 +14,11 @@ export type ConfirmPreset = {
 
 export const CONFIRM_PRESETS = {
   loginRequired: {
-    title: "작성하려면 로그인해요",
-    description: "로그인하고 필로그를 작성하고 후기를 남겨보세요.",
+    title: "로그인이 필요해요",
+    description: "로그인 화면으로 이동할까요?",
     variant: "primary",
     cancelText: "취소",
-    confirmText: "로그인",
+    confirmText: "로그인하기",
     icon: LogIn,
   },
 

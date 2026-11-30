@@ -1,4 +1,5 @@
 import AuthInitialize from "@/shared/hooks/auth/AuthInitialize";
+import RequireAuth from "@/shared/hooks/auth/RequireAuth";
 import Layout from "@/components/commons/layout/Layout";
 import ConfirmModalHost from "@/components/commons/modal/confirmModal/ConfirmModalHost";
 import { ToastProvider } from "@/components/commons/toast/ToastProvider";
@@ -12,10 +13,13 @@ import { useEffect, useState } from "react";
 
 const queryClient = new QueryClient();
 
-type AppComponent = AppProps["Component"] & { noBottomNav?: boolean };
+type AppComponent = AppProps["Component"] & {
+  noBottomNav?: boolean;
+  requireAuth?: boolean;
+};
 
 export default function App({ Component, pageProps }: AppProps) {
-  const { noBottomNav } = Component as AppComponent;
+  const { noBottomNav, requireAuth } = Component as AppComponent;
 
   const isMswEnabled =
     process.env.NODE_ENV === "development" &&
@@ -39,7 +43,13 @@ export default function App({ Component, pageProps }: AppProps) {
           <ApolloSetting>
             <AuthInitialize />
             <Layout noBottomNav={noBottomNav}>
-              <Component {...pageProps} />
+              {requireAuth ? (
+                <RequireAuth>
+                  <Component {...pageProps} />
+                </RequireAuth>
+              ) : (
+                <Component {...pageProps} />
+              )}
               <ConfirmModalHost />
             </Layout>
           </ApolloSetting>

@@ -35,6 +35,12 @@ export const EMPTY_MESSAGES = {
       title: "아직 팔로잉 필로그가 없어요.",
       description: "관심 있는 사람을 팔로우하고 필로그를 함께 즐겨보세요",
     } as FeedBackMessage,
+    login_required: {
+      variant: "section",
+      title: "팔로잉 피드는 로그인 후 볼 수 있어요",
+      description:
+        "로그인하고 팔로잉 중인 사람들의 최근 필로그를 확인해 보세요.",
+    } as FeedBackMessage,
   },
   show: {
     record: {

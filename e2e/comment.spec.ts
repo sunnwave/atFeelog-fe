@@ -110,19 +110,16 @@ test.describe.serial("댓글 (E2E)", () => {
 
   // ── 1. 비로그인 ──────────────────────────────────────────────────────────
 
-  test("로그인하지 않으면 댓글 입력창이 비활성화됨", async ({ browser }) => {
+  test("비로그인 상태에서는 댓글 입력창 대신 로그인 버튼이 표시됨", async ({ browser }) => {
     // auth 쿠키 없는 신규 컨텍스트로 직접 접근
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto(`/feelog/${testRecordId}`);
 
-    const textarea = page.locator("textarea");
-    await expect(textarea).toBeVisible();
-    await expect(textarea).toBeDisabled();
-    await expect(textarea).toHaveAttribute(
-      "placeholder",
-      "로그인 후 댓글을 작성해주세요",
-    );
+    await expect(page.getByText("로그인하면 댓글을 달 수 있어요")).toBeVisible();
+    await expect(page.getByRole("button", { name: "로그인", exact: true })).toBeVisible();
+    await expect(page.locator("textarea")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "댓글 전송" })).toHaveCount(0);
 
     await context.close();
   });
