@@ -26,7 +26,7 @@ export default function RecordPosterCardMeta({
             likeCount={record.likeCount}
             isLiked={record.isLiked ?? false}
             onToggle={() =>
-              requireAuth(() => toggle(record.id).catch(() => {}))
+              requireAuth(() => toggle(record.id).catch(() => {})) ?? false
             }
           />
           <CommentIcon count={record.commentCount ?? 0} />
