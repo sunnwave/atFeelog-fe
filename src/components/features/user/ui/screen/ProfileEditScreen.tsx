@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRecoilState } from "recoil";
+import { IS_NEW_API } from "@/api/config";
 import { loggedInUserState } from "@/shared/stores";
 import PageHeader from "@/components/commons/layout/PageHeader";
 import { ResponsiveLayout } from "@/components/commons/layout/ResponsiveLayout";
@@ -46,9 +47,11 @@ export default function ProfileEditScreen() {
     try {
       const [url] = await uploadImages([file]);
       const updated = await onUpdateUser({ picture: url });
-      if (updated && loggedInUser) {
-        setLoggedInUser({ ...loggedInUser, picture: updated.picture });
-      }
+      setLoggedInUser((current) =>
+        current?.id === updated.id
+          ? { ...current, picture: updated.picture }
+          : current,
+      );
       success("프로필 사진이 변경되었어요.");
     } catch {
       error("사진 업로드에 실패했어요. 다시 시도해주세요.");
@@ -57,7 +60,10 @@ export default function ProfileEditScreen() {
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: yupResolver(profileSchema),
-    defaultValues: { name: loggedInUser?.name ?? "" },
+    defaultValues: {
+      name: loggedInUser?.name ?? "",
+      description: loggedInUser?.description ?? "",
+    },
   });
 
   const passwordForm = useForm<PasswordFormValues>({
@@ -68,11 +74,19 @@ export default function ProfileEditScreen() {
 
   const onProfileSubmit = profileForm.handleSubmit(async (values) => {
     try {
-      const updated = await onUpdateUser({ name: values.name.trim() });
-      if (updated && loggedInUser) {
-        setLoggedInUser({ ...loggedInUser, name: updated.name });
-      }
-      profileForm.reset({ name: values.name.trim() });
+      const updated = await onUpdateUser({
+        name: values.name,
+        ...(IS_NEW_API ? { description: values.description } : {}),
+      });
+      setLoggedInUser((current) =>
+        current?.id === updated.id
+          ? { ...current, name: updated.name, description: updated.description }
+          : current,
+      );
+      profileForm.reset({
+        name: updated.name,
+        description: updated.description ?? "",
+      });
       success("프로필이 저장되었어요.");
     } catch {
       error("저장에 실패했어요. 다시 시도해주세요.");

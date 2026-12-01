@@ -2,6 +2,7 @@ import { UseFormRegister, FieldErrors } from "react-hook-form";
 import { TextField, FieldError } from "@/components/ui/form";
 import { formatDate } from "@/shared/utils";
 import { User } from "@/api/adapters/types/user";
+import { IS_NEW_API } from "@/api/config";
 import { ProfileFormValues } from "../../../model/profileSchema";
 
 interface ProfileEditFormProps {
@@ -56,6 +57,21 @@ export default function ProfileEditForm({
           />
           <FieldError error={errors.name} />
         </div>
+        {IS_NEW_API && (
+          <div>
+            <label htmlFor="description" className={fieldLabel}>
+              소개글
+            </label>
+            <TextField
+              id="description"
+              name="description"
+              placeholder="소개글을 입력해 주세요."
+              register={register}
+              error={errors.description}
+            />
+            <FieldError error={errors.description} />
+          </div>
+        )}
       </div>
     </form>
   );
