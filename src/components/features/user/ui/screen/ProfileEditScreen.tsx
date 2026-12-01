@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useRecoilState } from "recoil";
@@ -5,7 +6,6 @@ import { IS_NEW_API } from "@/api/config";
 import { loggedInUserState } from "@/shared/stores";
 import PageHeader from "@/components/commons/layout/PageHeader";
 import { ResponsiveLayout } from "@/components/commons/layout/ResponsiveLayout";
-import ProfileAvatarEditor from "../component/edit/ProfileAvatarEditor/ProfileAvatarEditor";
 import UserEditActions from "../component/edit/UserEditActions";
 import { useToast } from "@/components/commons/toast/ToastProvider";
 import { useUploadImages } from "@/shared/hooks/image/useUploadImages";
@@ -17,6 +17,7 @@ import {
 import ProfileEditForm from "../component/edit/ProfileEditForm";
 
 export default function ProfileEditScreen() {
+  const [pictureChange, setPictureChange] = useState<File | "reset" | null>(null);
   const [loggedInUser, setLoggedInUser] = useRecoilState(loggedInUserState);
   const { success, error } = useToast();
   const { onUpdateUser, loading: updateLoading } = useUpdateUser();
@@ -33,27 +34,14 @@ export default function ProfileEditScreen() {
   const profileDirty = profileForm.formState.isDirty;
   const profileBusy = updateLoading || profileForm.formState.isSubmitting;
 
-  const submitDisabled = profileBusy || !profileDirty;
+  const submitDisabled = profileBusy || (!profileDirty && !pictureChange);
   const submitLabel = profileBusy ? "저장 중..." : "프로필 저장";
 
-  const handlePictureChange = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handlePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
-    try {
-      const [url] = await uploadImages([file]);
-      const updated = await onUpdateUser({ picture: url });
-      setLoggedInUser((current) =>
-        current?.id === updated.id
-          ? { ...current, picture: updated.picture }
-          : current,
-      );
-      success("프로필 사진이 변경되었어요.");
-    } catch {
-      error("사진 업로드에 실패했어요. 다시 시도해주세요.");
-    }
+    setPictureChange(file);
   };
 
   const onProfileSubmit = profileForm.handleSubmit(async (values) => {
@@ -64,16 +52,31 @@ export default function ProfileEditScreen() {
         IS_NEW_API &&
         values.description !== (defaults?.description ?? "").trim();
 
-      if (!nameChanged && !descriptionChanged) return;
+      if (!nameChanged && !descriptionChanged && !pictureChange) return;
+
+      let picture: string | undefined;
+      if (pictureChange === "reset") {
+        picture = "";
+      } else if (pictureChange) {
+        [picture] = await uploadImages([pictureChange]);
+        if (!picture)
+          throw new Error("사진 업로드에 실패했어요. 다시 시도해주세요.");
+      }
 
       const updated = await onUpdateUser({
         ...(nameChanged ? { name: values.name } : {}),
         ...(descriptionChanged ? { description: values.description } : {}),
+        ...(picture !== undefined ? { picture } : {}),
       });
 
       setLoggedInUser((current) =>
         current?.id === updated.id
-          ? { ...current, name: updated.name, description: updated.description }
+          ? {
+              ...current,
+              name: updated.name,
+              description: updated.description,
+              picture: updated.picture,
+            }
           : current,
       );
 
@@ -81,10 +84,11 @@ export default function ProfileEditScreen() {
         name: updated.name,
         description: updated.description ?? "",
       });
+      setPictureChange(null);
       success("프로필이 저장되었어요.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
-      error(message || "저장에 실패했어요. 다시 시도해주세요.");
+      error(message || "프로필 수정에 실패했어요. 다시 시도해주세요.");
     }
   });
 
@@ -95,23 +99,27 @@ export default function ProfileEditScreen() {
           formId="profile-form"
           submitLabel={submitLabel}
           submitDisabled={submitDisabled}
-          onCancel={() => profileForm.reset()}
+          cancelDisabled={profileBusy}
+          onCancel={() => {
+            profileForm.reset();
+            setPictureChange(null);
+          }}
         />
       </PageHeader>
 
       <ResponsiveLayout contentType="narrow" className="py-6 lg:py-8">
         <div className=" border-[1.5px] border-foreground bg-card">
-          {/* 아바타 */}
-          <ProfileAvatarEditor
-            user={loggedInUser}
-            isUploading={isUploading}
-            onFileChange={handlePictureChange}
-          />
-
-          {/* 프로필 탭 */}
           <ProfileEditForm
             formId="profile-form"
             user={loggedInUser}
+            pictureFile={pictureChange === "reset" ? null : pictureChange}
+            isPictureReset={pictureChange === "reset"}
+            onPictureReset={() =>
+              setPictureChange(loggedInUser?.picture?.trim() ? "reset" : null)
+            }
+            isUploading={isUploading}
+            isSaving={profileBusy}
+            onFileChange={handlePictureChange}
             register={profileForm.register}
             errors={profileForm.formState.errors}
             onSubmit={onProfileSubmit}
