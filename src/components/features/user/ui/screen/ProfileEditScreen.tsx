@@ -22,6 +22,20 @@ export default function ProfileEditScreen() {
   const { onUpdateUser, loading: updateLoading } = useUpdateUser();
   const { uploadImages, isUploading } = useUploadImages();
 
+  const profileForm = useForm<ProfileFormValues>({
+    resolver: yupResolver(profileSchema),
+    defaultValues: {
+      name: loggedInUser?.name ?? "",
+      description: loggedInUser?.description ?? "",
+    },
+  });
+
+  const profileDirty = profileForm.formState.isDirty;
+  const profileBusy = updateLoading || profileForm.formState.isSubmitting;
+
+  const submitDisabled = profileBusy || !profileDirty;
+  const submitLabel = profileBusy ? "저장 중..." : "프로필 저장";
+
   const handlePictureChange = async (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -42,25 +56,27 @@ export default function ProfileEditScreen() {
     }
   };
 
-  const profileForm = useForm<ProfileFormValues>({
-    resolver: yupResolver(profileSchema),
-    defaultValues: {
-      name: loggedInUser?.name ?? "",
-      description: loggedInUser?.description ?? "",
-    },
-  });
-
   const onProfileSubmit = profileForm.handleSubmit(async (values) => {
     try {
+      const defaults = profileForm.formState.defaultValues;
+      const nameChanged = values.name !== (defaults?.name ?? "").trim();
+      const descriptionChanged =
+        IS_NEW_API &&
+        values.description !== (defaults?.description ?? "").trim();
+
+      if (!nameChanged && !descriptionChanged) return;
+
       const updated = await onUpdateUser({
-        name: values.name,
-        ...(IS_NEW_API ? { description: values.description } : {}),
+        ...(nameChanged ? { name: values.name } : {}),
+        ...(descriptionChanged ? { description: values.description } : {}),
       });
+
       setLoggedInUser((current) =>
         current?.id === updated.id
           ? { ...current, name: updated.name, description: updated.description }
           : current,
       );
+
       profileForm.reset({
         name: updated.name,
         description: updated.description ?? "",
@@ -71,12 +87,6 @@ export default function ProfileEditScreen() {
       error(message || "저장에 실패했어요. 다시 시도해주세요.");
     }
   });
-
-  const profileDirty = profileForm.formState.isDirty;
-  const profileBusy = updateLoading || profileForm.formState.isSubmitting;
-
-  const submitDisabled = profileBusy || !profileDirty;
-  const submitLabel = profileBusy ? "저장 중..." : "프로필 저장";
 
   return (
     <div className="min-h-screen bg-background">
