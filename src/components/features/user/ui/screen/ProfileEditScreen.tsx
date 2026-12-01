@@ -8,7 +8,6 @@ import { ResponsiveLayout } from "@/components/commons/layout/ResponsiveLayout";
 import Tabs from "@/components/ui/tabs/Tabs";
 import PasswordEditForm from "../component/edit/PasswordEditForm";
 import ProfileAvatarEditor from "../component/edit/ProfileAvatarEditor/ProfileAvatarEditor";
-import BottomActionBar from "@/components/commons/layout/BottomActionBar";
 import UserEditActions from "../component/edit/UserEditActions";
 import { useToast } from "@/components/commons/toast/ToastProvider";
 import { useUploadImages } from "@/shared/hooks/image/useUploadImages";
@@ -115,9 +114,16 @@ export default function ProfileEditScreen() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageHeader label="Profile Edit" fallbackHref="/user/me" />
+      <PageHeader label="Profile Edit" fallbackHref="/user/me">
+        <UserEditActions
+          formId={activeTab === "profile" ? "profile-form" : "password-form"}
+          submitLabel={submitLabel}
+          submitDisabled={submitDisabled}
+          onCancel={handleCancel}
+        />
+      </PageHeader>
 
-      <ResponsiveLayout contentType="narrow" className="py-6 pb-28 lg:py-8">
+      <ResponsiveLayout contentType="narrow" className="py-6 lg:py-8">
         <div className="min-h-120 border-[1.5px] border-foreground bg-card">
           {/* 아바타 */}
           <ProfileAvatarEditor
@@ -153,15 +159,6 @@ export default function ProfileEditScreen() {
           )}
         </div>
       </ResponsiveLayout>
-
-      <BottomActionBar>
-        <UserEditActions
-          formId={activeTab === "profile" ? "profile-form" : "password-form"}
-          submitLabel={submitLabel}
-          submitDisabled={submitDisabled}
-          onCancel={handleCancel}
-        />
-      </BottomActionBar>
     </div>
   );
 }
