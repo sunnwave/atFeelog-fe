@@ -4,6 +4,7 @@ interface UserEditActionsProps {
   formId: string;
   submitLabel: string;
   submitDisabled: boolean;
+  cancelDisabled?: boolean;
   onCancel: () => void;
 }
 
@@ -11,6 +12,7 @@ export default function UserEditActions({
   formId,
   submitLabel,
   submitDisabled,
+  cancelDisabled = false,
   onCancel,
 }: UserEditActionsProps) {
   return (
@@ -19,21 +21,13 @@ export default function UserEditActions({
         type="button"
         variant="outline"
         tone="neutral"
-        size="lg"
-        className="flex-1 rounded-none border-[1.5px] border-foreground text-[11px] font-black tracking-[0.12em] uppercase"
+        size="sm"
         onClick={onCancel}
+        disabled={cancelDisabled}
       >
         취소
       </Button>
-      <Button
-        type="submit"
-        form={formId}
-        variant="solid"
-        tone="primary"
-        size="lg"
-        className="flex-2 rounded-none border-[1.5px] border-foreground text-[11px] font-black tracking-[0.16em] uppercase"
-        disabled={submitDisabled}
-      >
+      <Button type="submit" form={formId} size="sm" disabled={submitDisabled}>
         {submitLabel}
       </Button>
     </div>

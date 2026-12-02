@@ -29,37 +29,49 @@ const UPDATE_USER_NEW = gql`
       name
       email
       picture
+      description
     }
   }
 `;
 
+type LegacyUpdateUserResult = {
+  updateUser: Pick<
+    ILegacyMutation["updateUser"],
+    "_id" | "name" | "email" | "picture"
+  >;
+};
+
+type NewUpdateUserResult = {
+  updateUser: Pick<
+    INewMutation["updateUser"],
+    "id" | "name" | "email" | "picture" | "description"
+  >;
+};
+
 export const useUpdateUser = () => {
   const [updateUserLegacy, { loading: legacyLoading }] = useMutation<
-    Pick<ILegacyMutation, "updateUser">,
+    LegacyUpdateUserResult,
     ILegacyUpdateUserArgs
   >(UPDATE_USER_LEGACY, { errorPolicy: "all" });
 
   const [updateUserNew, { loading: newLoading }] = useMutation<
-    Pick<INewMutation, "updateUser">,
+    NewUpdateUserResult,
     IMutationUpdateUserArgs
   >(UPDATE_USER_NEW, { errorPolicy: "all" });
 
   const onUpdateUser = async (updateUserInput: INewUpdateUserInput) => {
-    if (IS_NEW_API) {
-      const result = await updateUserNew({ variables: { updateUserInput } });
-      if (result.errors?.length) throw new Error(result.errors[0].message);
-      if (!result.data?.updateUser) return;
-      return toUser(result.data.updateUser);
-    } else {
-      // legacy IUpdateUserInput does not include password
-      const { password: _pw, ...legacyInput } = updateUserInput;
-      const result = await updateUserLegacy({
-        variables: { updateUserInput: legacyInput },
-      });
-      if (result.errors?.length) throw new Error(result.errors[0].message);
-      if (!result.data?.updateUser) return;
-      return toUser(result.data.updateUser);
+    const { name, picture } = updateUserInput;
+    const result = IS_NEW_API
+      ? await updateUserNew({ variables: { updateUserInput } })
+      : await updateUserLegacy({
+          variables: { updateUserInput: { name, picture } },
+        });
+
+    if (result.errors?.length) throw new Error(result.errors[0].message);
+    if (!result.data?.updateUser) {
+      throw new Error("프로필 수정 결과를 받지 못했어요.");
     }
+    return toUser(result.data.updateUser);
   };
 
   return {
