@@ -15,7 +15,7 @@ export default function UserRow({ user, isMe }: UserRowProps) {
   const requireAuth = useRequireAuth();
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 border-b border-border">
+    <div className="flex items-center gap-3 p-2 border-b border-border">
       <Avatar user={user} size="sm" clickable />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-foreground truncate">
@@ -24,6 +24,7 @@ export default function UserRow({ user, isMe }: UserRowProps) {
       </div>
       {!isMe && (
         <FollowButton
+          size="sm"
           isFollowing={isConnected}
           onFollow={() => requireAuth(() => onToggleFollow(user.id))}
         />
