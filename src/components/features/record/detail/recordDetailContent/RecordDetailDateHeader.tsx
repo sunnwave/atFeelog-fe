@@ -1,10 +1,11 @@
 import { RecordDetail } from "@/api/adapters/types/record";
-import WriterMenu from "@/components/commons/writerMenu/WriterMenu";
 import { useConfirmPreset } from "@/shared/hooks/ui/useConfirmPreset";
 import { formatDate } from "@/shared/utils";
 import { useRouter } from "next/router";
 import { JSX } from "react";
 import { useDeleteBoard } from "../hooks/mutations/useDeleteRecord";
+import { ActionMenu } from "@/components/commons/actionMenu";
+import { Menu } from "lucide-react";
 
 export default function RecordDetailDateHeader({
   record,
@@ -33,9 +34,9 @@ export default function RecordDetailDateHeader({
   };
 
   return (
-    <div className="flex bg-white items-start gap-6 p-4 lg:border-[1.5px] border-b-[1.5px]">
+    <div className="flex bg-white items-start gap-6 p-3 pt-2 lg:border-[1.5px] border-b-[1.5px]">
       {/* 날짜 */}
-      <div className="flex-shrink-0">
+      <div className="shrink-0">
         <div className="text-6xl font-black tracking-tighter text-foreground leading-none">
           {day}
         </div>
@@ -44,23 +45,26 @@ export default function RecordDetailDateHeader({
         </div>
       </div>
 
-      <div className="w-full mt-3 flex justify-between">
-        {/* 제목 */}
-        <h1 className="text-xl font-black tracking-tight text-foreground leading-snug">
-          {record.title}
-        </h1>
+      {/* <div className="w-full mt-3 flex"> */}
+      {/* 제목 */}
+      <h1 className="text-xl font-black tracking-tight text-foreground leading-snug mt-2 ">
+        {record.title}
+      </h1>
 
-        {/* 작성자 메뉴 */}
-        {isWriter && (
-          <div data-testid="record-writer-menu">
-            <WriterMenu
-              onEditClick={onEdit}
-              onDeleteClick={onDelete}
-              icon="m"
-            />
-          </div>
-        )}
-      </div>
+      {/* 작성자 메뉴 */}
+      {isWriter && (
+        <div data-testid="record-writer-menu" className="ml-auto mt-2">
+          <ActionMenu
+            label="기록 메뉴"
+            items={[
+              { label: "수정하기", onSelect: onEdit },
+              { label: "삭제하기", onSelect: onDelete, tone: "destructive" },
+            ]}
+            icon={<Menu aria-hidden={true} />}
+          />
+        </div>
+      )}
     </div>
+    // </div>
   );
 }
