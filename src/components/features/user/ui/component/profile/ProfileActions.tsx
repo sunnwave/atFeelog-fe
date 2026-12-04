@@ -54,6 +54,7 @@ export default function ProfileActions({
             },
           ]}
           icon={<Menu aria-hidden={true} />}
+          size="sm"
         />
       </div>
     );
@@ -62,9 +63,10 @@ export default function ProfileActions({
   return (
     <div className={cn(`flex gap-2 shrink-0`, className)}>
       <FollowButton
-        // size="sm"
         isFollowing={isConnected}
         onFollow={() => requireAuth(() => onToggleFollow(userId))}
+        size="sm"
+        className="md:h-9 md:px-4 md:text-sm/5"
       />
     </div>
   );

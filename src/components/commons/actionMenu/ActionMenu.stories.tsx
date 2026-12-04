@@ -36,6 +36,12 @@ const meta = {
         "메뉴를 여는 버튼의 아이콘입니다. 기본값은 기존 작성자 메뉴의 세로 점 세 개 아이콘(`MoreVertical`)입니다. 프로필 헤더에서는 햄버거 아이콘(`Menu`)을 전달합니다.",
       table: { defaultValue: { summary: "MoreVertical" } },
     },
+    size: {
+      control: "select",
+      options: ["xs", "sm", "md", "lg"],
+      description: "메뉴를 여는 아이콘 버튼의 크기입니다.",
+      table: { defaultValue: { summary: "xs" } },
+    },
   },
   decorators: [
     (Story) => (

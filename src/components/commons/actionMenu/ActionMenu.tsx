@@ -1,7 +1,10 @@
 import { MoreVertical } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@/components/ui/button/Button";
-import { IconButton } from "@/components/ui/button/IconButton";
+import {
+  IconButton,
+  type IconButtonProps,
+} from "@/components/ui/button/IconButton";
 
 type ActionMenuItem = {
   label: string;
@@ -13,12 +16,14 @@ type ActionMenuProps = {
   label: string;
   items: readonly ActionMenuItem[];
   icon?: ReactNode;
+  size?: IconButtonProps["size"];
 };
 
 export default function ActionMenu({
   label,
   items,
   icon = <MoreVertical aria-hidden="true" />,
+  size = "xs",
 }: ActionMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -27,7 +32,10 @@ export default function ActionMenu({
     if (!isOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+      if (
+        event.target instanceof Node &&
+        !containerRef.current?.contains(event.target)
+      ) {
         setIsOpen(false);
       }
     };
@@ -41,7 +49,8 @@ export default function ActionMenu({
       ref={containerRef}
       className="relative"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setIsOpen(false);
       }}
       onKeyDown={(event) => {
         if (!isOpen || event.key !== "Escape") return;
@@ -54,7 +63,7 @@ export default function ActionMenu({
         aria-label={label}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
-        size="xs"
+        size={size}
       >
         {icon}
       </IconButton>
