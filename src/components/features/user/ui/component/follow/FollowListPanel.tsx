@@ -93,11 +93,11 @@ export default function FollowListPanel({
       {/* 모바일(lg 미만): 헤더 아래 인라인 확장 (D) */}
       <div
         className="lg:hidden overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
-        style={{ maxHeight: openPanel ? 360 : 0 }}
+        style={{ maxHeight: openPanel ? 200 : 0 }}
       >
         <div
           className="flex flex-col border-[1.5px] border-t-0 border-foreground bg-card"
-          style={{ height: 360 }}
+          style={{ height: 200 }}
         >
           {tabHeader}
           {listContent}
@@ -106,11 +106,11 @@ export default function FollowListPanel({
 
       {/* 데스크탑(lg 이상): flex 형제로 ProfileHeader를 밀어내는 사이드 드로어 (B) */}
       <div
-        className="hidden lg:block shrink-0 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
+        className="relative hidden lg:block shrink-0 overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
         style={{ width: openPanel ? 280 : 0 }}
       >
         <div
-          className="h-full flex flex-col bg-card border-[1.5px] border-l-0 border-foreground"
+          className="absolute inset-y-0 left-0 flex flex-col bg-card border-[1.5px] border-l-0 border-foreground"
           style={{ width: 280 }}
         >
           {tabHeader}
