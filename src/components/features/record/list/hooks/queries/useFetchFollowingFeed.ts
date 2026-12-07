@@ -42,13 +42,17 @@ export const FETCH_FOLOWING_FEED = gql`
 
 type FetchFollowingFeedArgs = RecordFilterVars & { page?: number };
 
-export const useFetchFollowingFeed = (filters: RecordFilterVars = {}) => {
+export const useFetchFollowingFeed = (
+  filters: RecordFilterVars = {},
+  skip = false,
+) => {
   const { data, loading, refetch, fetchMore, error } = useQuery<
     Pick<INewQuery, "fetchFollowingFeed">,
     // IQueryFetchFollowingFeedArgs
     FetchFollowingFeedArgs
   >(FETCH_FOLOWING_FEED, {
     variables: { page: 1, ...filters },
+    skip,
     fetchPolicy: "cache-and-network",
   });
 

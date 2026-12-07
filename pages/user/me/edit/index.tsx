@@ -5,3 +5,4 @@ export default function MyProfileEditPage() {
 }
 
 MyProfileEditPage.noBottomNav = true;
+MyProfileEditPage.requireAuth = true;

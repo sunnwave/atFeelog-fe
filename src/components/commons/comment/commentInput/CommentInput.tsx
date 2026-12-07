@@ -2,6 +2,8 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/button/IconButton";
 import { Button } from "@/components/ui/button/Button";
+import { useRouter } from "next/router";
+import { getLoginHref } from "@/shared/utils/loginRedirect";
 
 interface CommentInputProps {
   onSubmit: (comment: string) => void;
@@ -16,13 +18,10 @@ export default function CommentInput({
   placeholder = "댓글을 입력하세요...",
   isLoggedIn,
 }: CommentInputProps) {
+  const router = useRouter();
   const [comment, setComment] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const resolvedPlaceholder = isLoggedIn
-    ? placeholder
-    : "로그인 후 댓글을 작성해주세요";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,10 +51,28 @@ export default function CommentInput({
         MAX_HEIGHT,
       )}px`;
     }
-  }, [comment]);
+  }, [comment, isLoggedIn]);
+
+  if (!isLoggedIn) {
+    return (
+      <div className="w-full pt-2 border-t border-border flex flex-1 flex-col gap-2">
+        <div className="p-2 border border-border text-[12px] text-muted-foreground flex flex-1 items-center justify-between bg-surface-soft">
+          로그인하면 댓글을 달 수 있어요
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            onClick={() => void router.push(getLoginHref(router.asPath))}
+          >
+            로그인
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full pt-4 border-t border-border flex flex-1 flex-row items-start gap-2">
+    <div className="flex w-full flex-row items-start gap-2 border-t border-border pt-4">
       <div
         className={`flex flex-1 items-stretch border-b transition-colors ${
           isFocused || comment ? "border-primary" : "border-border"
@@ -70,13 +87,11 @@ export default function CommentInput({
           <textarea
             ref={textareaRef}
             value={comment}
-            onChange={(e) => isLoggedIn && setComment(e.target.value)}
-            onFocus={() => isLoggedIn && setIsFocused(true)}
+            onChange={(e) => setComment(e.target.value)}
+            onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
-            placeholder={resolvedPlaceholder}
+            placeholder={placeholder}
             rows={1}
-            readOnly={!isLoggedIn}
-            disabled={!isLoggedIn}
             className="block w-full p-1 pr-5 rounded-none resize-none focus:outline-none text-xs leading-5 placeholder:text-muted-foreground min-h-7 max-h-30"
           />
           {comment && (
@@ -96,7 +111,7 @@ export default function CommentInput({
       <Button
         form="comment-form"
         type="submit"
-        disabled={!isLoggedIn || !comment.trim()}
+        disabled={!comment.trim()}
         size="sm"
         variant="solid"
         tone="accent"

@@ -5,3 +5,4 @@ export default function NewRecordPage() {
 }
 
 NewRecordPage.noBottomNav = true;
+NewRecordPage.requireAuth = true;

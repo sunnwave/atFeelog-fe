@@ -1,20 +1,21 @@
+import { useRecoilValue } from "recoil";
+import { loggedInUserState } from "@/shared/stores";
 import PageHeader from "@/components/commons/layout/PageHeader";
-import RecordUpdateScreenSkeleton from "./RecordUpdateScreenSkeleton";
-import { RecordEditorForm } from "../../editor";
-import BottomActionBar from "@/components/commons/layout/BottomActionBar";
-import RecordUpdateActions from "./RecordUpdateActions";
-import useRecordUpdateSubmit from "../hooks/useRecordUpdateSubmit";
-import { useRecordEditorForm } from "../../editor/hooks/useRecordEditorForm";
+import { PageFallback } from "@/components/ui/feedback";
+import {
+  RecordEditorActions,
+  RecordEditorForm,
+  RecordEditorFormSkeleton,
+  useRecordDraft,
+  useRecordEditorForm,
+} from "../../editor";
+import { useRecordSubmit } from "../../editor/hooks/useRecordSubmit";
 import { useRouter } from "next/router";
 import { useRecordUpdateInit } from "../hooks/useRecordUpdateInit";
-import { useDraftStorage } from "@/shared/hooks/record/useDraftStorage";
-import { DRAFT_KEY } from "@/shared/constants/draftKeys";
-import { RecordEditFormValues } from "../../model";
-import { useToast } from "@/components/commons/toast/ToastProvider";
-import { useConfirmPreset } from "@/shared/hooks/ui/useConfirmPreset";
 import { ResponsiveLayout } from "@/components/commons/layout";
 
 export default function RecordUpdateScreen() {
+  const me = useRecoilValue(loggedInUserState);
   const formId = "record-update-form";
   const router = useRouter();
   const recordId =
@@ -22,68 +23,65 @@ export default function RecordUpdateScreen() {
       ? router.query.recordId
       : undefined;
 
-  const { onSubmitValid, isBusy } = useRecordUpdateSubmit();
-  const { saveDraft, loadDraft, clearDraft } =
-    useDraftStorage<RecordEditFormValues>(
-      DRAFT_KEY.record.update(recordId ?? ""),
-    );
-
-  const { success, error } = useToast();
-
-  const { openConfirmPreset } = useConfirmPreset();
-  const { form, ...editorProps } = useRecordEditorForm((values) => {
-    if (!recordId) return;
-    return onSubmitValid(values, recordId!);
+  const { onSubmitValid, isBusy } = useRecordSubmit({ mode: "update", recordId });
+  const { form, ...editorProps } = useRecordEditorForm(async (values) => {
+    if (!ready || loading || error || isCheckingDraft) return;
+    await onSubmitValid(values, clearDraft);
   });
 
-  const { loading, error: initError } = useRecordUpdateInit(
-    recordId,
-    form,
-    () => {
-      const draft = loadDraft();
-      if (!draft) return;
-      if (initError) {
-        error("기록을 불러오는 중 에러가 발생했어요");
-        return;
-      }
+  const { record, loading, error, ready, draftKey } = useRecordUpdateInit(recordId, form, me?.id);
+  const { onTempSave, hasUnsavedChanges, isSavingDraft, isCheckingDraft, clearDraft } =
+    useRecordDraft({ form, draftKey, ready });
+  const disabled = !ready || isCheckingDraft || isBusy || form.formState.isSubmitting;
+  const isFormLoading = !router.isReady || loading || !ready;
 
-      openConfirmPreset("loadDraft", {
-        onConfirm: () => {
-          form.reset({ ...draft });
-          success("임시 저장된 내용을 불러왔어요.");
-        },
-        onCancel: () => clearDraft(),
-      });
-    },
-  );
-
-  const onTempSave = () => {
-    const values = form.getValues();
-    saveDraft(values);
-    success("텍스트 내용이 임시저장됐어요.\n(이미지는 저장되지 않아요😢)");
-  };
-
-  const disabled = isBusy || form.formState.isSubmitting;
-  const isDirty = form.formState.isDirty;
-
-  if (!recordId) return <div>잘못된 접근입니다.</div>;
-  if (loading) return <RecordUpdateScreenSkeleton />;
+  if (router.isReady && !recordId) {
+    return (
+      <PageFallback
+        label="Edit Record"
+        fallbackHref="/feelog"
+        message="잘못된 접근이에요"
+      />
+    );
+  }
+  if (router.isReady && !loading && (error || record?.id !== recordId)) {
+    return (
+      <PageFallback
+        label="Edit Record"
+        fallbackHref="/feelog"
+        message={error ? "기록을 불러오지 못했어요" : "기록을 찾을 수 없어요"}
+      />
+    );
+  }
+  if (router.isReady && !loading && !draftKey) {
+    return (
+      <PageFallback
+        label="Edit Record"
+        fallbackHref={`/feelog/${recordId}`}
+        message="작성자만 기록을 수정할 수 있어요."
+      />
+    );
+  }
   return (
     <div className="min-h-screen bg-background ">
-      <PageHeader label="Edit Record" fallbackHref="/feelog" />
-      {/* ✅ 버튼 바에 가리지 않게 pb 확보 */}
-      <ResponsiveLayout className="px-4">
-        <RecordEditorForm formId={formId} form={form} {...editorProps} />
-      </ResponsiveLayout>
-
-      <BottomActionBar>
-        <RecordUpdateActions
+      <PageHeader label="Edit Record" fallbackHref="/feelog">
+        <RecordEditorActions
           formId={formId}
           disabled={disabled}
-          isDirty={isDirty}
+          isFormLoading={isFormLoading}
+          isDirty={hasUnsavedChanges}
+          isSavingDraft={isSavingDraft}
+          submitLabel="수정하기"
           onTempSave={onTempSave}
         />
-      </BottomActionBar>
+      </PageHeader>
+      <ResponsiveLayout className="px-4">
+        {isFormLoading ? (
+          <RecordEditorFormSkeleton />
+        ) : (
+          <RecordEditorForm formId={formId} form={form} {...editorProps} />
+        )}
+      </ResponsiveLayout>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { Bookmark } from "lucide-react";
 
 type BookmarkButtonProps = {
   isSaved: boolean;
-  onToggle?: (nextSaved: boolean) => void;
+  onToggle?: (nextSaved: boolean) => void | false | Promise<unknown>;
   className?: string;
 };
 
@@ -22,8 +22,11 @@ export default function BookmarkButton({
   const handleClick = (e: React.MouseEvent): void => {
     e.stopPropagation();
     const nextSaved = !saved;
+
+    const result = onToggle?.(nextSaved);
+
+    if (result === false) return;
     setSaved(nextSaved);
-    onToggle?.(nextSaved);
   };
 
   return (

@@ -1,10 +1,10 @@
-import WriterMenu from "@/components/commons/writerMenu/WriterMenu";
 import Avatar from "@/components/ui/avatar/Avatar";
 import { useState } from "react";
 import { CommentUpdate } from "../commentUpdate/CommentUpdate";
 import { useCommentActions } from "../context/CommentActionsContext";
 import { fromNow } from "@/shared/utils";
 import { RecordComment } from "@/api/adapters/types/record-comment";
+import { ActionMenu } from "@/components/commons/actionMenu";
 
 export default function CommentItem({ comment }: { comment: RecordComment }) {
   const { canEdit, onSave, onStartEdit, onRequestDelete } = useCommentActions();
@@ -29,7 +29,7 @@ export default function CommentItem({ comment }: { comment: RecordComment }) {
   return (
     <div data-testid="comment-item" className="w-full flex items-start gap-3">
       <Avatar user={comment.user ?? undefined} size="sm" clickable />
-      <div className="flex flex-1 justify-between">
+      <div className="flex flex-1 items-start justify-between">
         <div className="w-full flex flex-col gap-1">
           <div className="flex items-baseline gap-2">
             <span className="font-medium text-sm">
@@ -55,9 +55,16 @@ export default function CommentItem({ comment }: { comment: RecordComment }) {
           )}
         </div>
         {isWriter && (
-          <WriterMenu
-            onEditClick={handleEditClick}
-            onDeleteClick={handleDelete}
+          <ActionMenu
+            label="댓글 메뉴"
+            items={[
+              { label: "수정하기", onSelect: handleEditClick },
+              {
+                label: "삭제하기",
+                onSelect: handleDelete,
+                tone: "destructive",
+              },
+            ]}
           />
         )}
       </div>

@@ -4,7 +4,7 @@ import { JSX, useEffect, useState } from "react";
 
 type LikeButtonProps = {
   isLiked: boolean;
-  onToggle?: (nextLiked: boolean) => void;
+  onToggle?: (nextLiked: boolean) => void | false | Promise<unknown>;
   likeCount?: number;
   className?: string;
 };
@@ -28,9 +28,12 @@ export default function LikeButton({
   const handleClick = (e: React.MouseEvent): void => {
     e.stopPropagation();
     const nextLiked = !liked;
-    setLikes((prev) => (liked ? prev - 1 : prev + 1));
+    const result = onToggle?.(nextLiked);
+
+    if (result === false) return;
+
     setLiked(nextLiked);
-    onToggle?.(nextLiked);
+    setLikes((count) => count + (nextLiked ? 1 : -1));
   };
 
   return (

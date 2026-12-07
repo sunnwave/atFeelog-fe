@@ -1,29 +1,31 @@
 import { UseFormReturn } from "react-hook-form";
 import { useFetchRecord } from "../../hooks/useFetchRecord";
 import { RecordEditFormValues } from "../../model";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { stripMetaFromContents } from "../../lib";
 import { toDateInputValue } from "@/shared/utils";
+import { DRAFT_KEY } from "@/shared/constants/draftKeys";
 
 export const useRecordUpdateInit = (
   boardId: string | undefined,
   form: UseFormReturn<RecordEditFormValues>,
-  onRecordLoaded?: () => void,
+  userId: string | undefined,
 ) => {
   const { record, loading, error } = useFetchRecord(boardId);
-
-  const initializedRef = useRef<string | null>(null);
+  const draftKey =
+    boardId && userId && record?.id === boardId && record.user?.id === userId
+      ? DRAFT_KEY.record.update(userId, boardId)
+      : null;
+  const [initializedKey, setInitializedKey] = useState<string | null>(null);
+  const ready = draftKey !== null && initializedKey === draftKey;
+  const { reset } = form;
 
   useEffect(() => {
-    if (!record) return;
-    if (!boardId) return;
-
-    if (initializedRef.current === boardId) return;
-    initializedRef.current = boardId;
+    if (!record || !draftKey || ready || loading || error) return;
 
     const contents = stripMetaFromContents(record.contents);
 
-    form.reset({
+    reset({
       title: record.title,
       showName: record.showName ?? "",
       artistName: record.artistName ?? "",
@@ -38,12 +40,8 @@ export const useRecordUpdateInit = (
       images: (record.images ?? []).filter((v): v is string => !!v?.trim()),
     });
 
-    onRecordLoaded?.();
-  }, [boardId, record, form, onRecordLoaded]);
+    setInitializedKey(draftKey);
+  }, [record, reset, draftKey, ready, loading, error]);
 
-  useEffect(() => {
-    initializedRef.current = null;
-  }, [boardId]);
-
-  return { record, loading, error };
+  return { record, loading, error, ready, draftKey };
 };

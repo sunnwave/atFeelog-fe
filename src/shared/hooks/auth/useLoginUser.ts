@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import { useRecoilState, useSetRecoilState } from "recoil";
 import { useFetchUserLoggedInLazy } from "./useFetchUserLoggedInLazy";
 import { accessTokenState, loggedInUserState } from "@/shared/stores";
+import { getRedirectPath } from "@/shared/utils/loginRedirect";
 
 const LOGIN_USER = gql`
   mutation loginUser($email: String!, $password: String!) {
@@ -34,14 +35,7 @@ export default function useLoginUser() {
   const { error, success } = useToast();
 
   const router = useRouter();
-  const redirectRaw = router.query.redirect;
-
-  const redirect =
-    typeof redirectRaw === "string"
-      ? redirectRaw
-      : Array.isArray(redirectRaw)
-      ? redirectRaw[0]
-      : undefined;
+  const { redirect } = router.query;
 
   const { run: fetchMe } = useFetchUserLoggedInLazy();
 
@@ -71,8 +65,11 @@ export default function useLoginUser() {
       setLoggedInUser(me);
       success("로그인에 성공했습니다👐🏻✨");
 
-      // TODO: 이전 페이지로 이동
-      router.push(redirect || "/");
+      const destination = getRedirectPath(
+        Array.isArray(redirect) ? redirect[0] : redirect,
+        window.location.origin,
+      );
+      void router.push(destination);
     } catch (err) {
       if (err instanceof Error) {
         error(err.message || "로그인에 실패했습니다😢");
