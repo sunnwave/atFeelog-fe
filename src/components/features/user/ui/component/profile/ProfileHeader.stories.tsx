@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { action } from "storybook/actions";
 import ProfileHeader from "./ProfileHeader";
 import type { ProfileUser } from "../../../types";
+import { ProfileHeaderSkeleton } from "../skeleton";
 
 const baseUser: ProfileUser = {
   id: "user-1",
@@ -102,4 +103,17 @@ export const MobileLongName: Story = {
     isMe: false,
     user: { ...baseUser, name: "김민준이라고해요반가워요" },
   },
+};
+
+export const Skeleton: Story = {
+  name: "스켈레톤",
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: "내 프로필을 불러오는 동안 표시되는 헤더 스켈레톤입니다.",
+      },
+    },
+  },
+  render: () => <ProfileHeaderSkeleton />,
 };

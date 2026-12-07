@@ -26,7 +26,7 @@ export default function ProfileHeader({
 
   return (
     <section className="border-[1.5px] border-foreground bg-card">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 p-4 md:p-6 md:py- md:grid-rows-[auto_1fr] md:items-start md:gap-x-4">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 p-4 md:p-6 md:grid-rows-[auto_1fr] md:items-start md:gap-x-4">
         <Avatar
           user={user}
           size="lg"
