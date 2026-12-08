@@ -5,9 +5,8 @@ import PageHeader from "@/components/commons/layout/PageHeader";
 import { useFetchRecord } from "../hooks/useFetchRecord";
 import { useRecoilValue } from "recoil";
 import { loggedInUserState } from "@/shared/stores";
-import RecordDetailDateHeader from "./recordDetailContent/RecordDetailDateHeader";
+import RecordDetailHeader from "./recordDetailContent/RecordDetailHeader";
 import RecordDetailBody from "./recordDetailContent/RecordDetailBody";
-import RecordDetailShowInfo from "./recordDetailContent/RecordDetailShowInfo";
 import ImageScrollStrip from "@/components/commons/imageScrollStrip/ImageScrollStrip";
 import RecordProfile from "./recordDetailContent/RecordProfile";
 import RecordActions from "./recordDetailContent/RecordActions";
@@ -83,8 +82,7 @@ export default function RecordDetailScreen(): JSX.Element | null {
       >
         <div className="space-y-2 w-full pb-24 lg:pb-0 lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:space-y-0 lg:gap-8">
           <article className="lg:space-y-4">
-            <RecordDetailDateHeader record={record} isWriter={isWriter} />
-            <RecordDetailShowInfo record={record} />
+            <RecordDetailHeader record={record} isWriter={isWriter} />
             {hasImages && (
               <ImageScrollStrip images={images} className="p-2 lg:p-0" />
             )}
