@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { graphql, HttpResponse } from "msw";
 import { mswLoader } from "msw-storybook-addon";
 import RecordDetailHeader from "./RecordDetailHeader";
+import { HeaderSkeleton } from "../RecordDetailSkeleton";
 
 const record: RecordDetail = {
   id: "record-1",
@@ -27,7 +28,8 @@ const meta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component: "필로그 상세 화면 상단에 공연명·아티스트, 기록 제목, 관람 날짜·장소를 표시합니다. 작성자에게는 수정·삭제 메뉴를 제공합니다.",
+        component:
+          "필로그 상세 화면 상단에 공연명·아티스트, 기록 제목, 관람 날짜·장소를 표시합니다. 작성자에게는 수정·삭제 메뉴를 제공합니다.",
       },
     },
   },
@@ -42,8 +44,14 @@ const meta = {
   ],
   args: { record, isWriter: false },
   argTypes: {
-    record: { control: "object", description: "헤더에 표시할 기록 정보입니다." },
-    isWriter: { control: "boolean", description: "작성자 메뉴의 표시 여부입니다." },
+    record: {
+      control: "object",
+      description: "헤더에 표시할 기록 정보입니다.",
+    },
+    isWriter: {
+      control: "boolean",
+      description: "작성자 메뉴의 표시 여부입니다.",
+    },
   },
 } satisfies Meta<typeof RecordDetailHeader>;
 
@@ -93,10 +101,27 @@ export const MobileLongTitle: Story = {
     ...Writer.args,
     record: {
       ...record,
-      title: "막이 내리고 극장을 나서는 길에도 마지막 장면이 오래 마음에 남았다",
+      title:
+        "막이 내리고 극장을 나서는 길에도 마지막 장면이 오래 마음에 남았다",
       showName: "서울재즈페스티벌개막공연그리고한밤의앙코르콘서트스페셜라이브",
       artistName: "서울재즈오케스트라, 김민준, 이서연, 박지우",
-      boardAddress: { id: "place-1", placeName: "올림픽공원 체조경기장 공연장 메인홀" },
+      boardAddress: {
+        id: "place-1",
+        placeName: "올림픽공원 체조경기장 공연장 메인홀",
+      },
     },
   },
+};
+
+export const Skeleton: Story = {
+  name: "로딩 스켈레톤",
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story: "필로그 상세 데이터를 불러오는 동안 표시되는 헤더입니다.",
+      },
+    },
+  },
+  render: () => <HeaderSkeleton />,
 };
