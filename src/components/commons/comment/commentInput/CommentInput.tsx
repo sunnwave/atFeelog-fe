@@ -58,12 +58,7 @@ export default function CommentInput({
 
   if (!isLoggedIn) {
     return (
-      <div
-        className={cn(
-          "w-full border-t border-border flex flex-1 flex-col gap-2",
-          className,
-        )}
-      >
+      <div className={cn("w-full flex flex-1 flex-col gap-2", className)}>
         <div className="p-2 border border-border text-[12px] text-muted-foreground flex flex-1 items-center justify-between bg-surface-soft">
           로그인하면 댓글을 달 수 있어요
           <Button
@@ -80,12 +75,7 @@ export default function CommentInput({
   }
 
   return (
-    <div
-      className={cn(
-        "flex w-full flex-row items-start gap-2 border-t border-border",
-        className,
-      )}
-    >
+    <div className={cn("flex w-full flex-row items-start gap-2", className)}>
       <div
         className={`flex flex-1 items-stretch border-b transition-colors ${
           isFocused || comment ? "border-primary" : "border-border"

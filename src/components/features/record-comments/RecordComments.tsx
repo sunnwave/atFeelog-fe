@@ -78,7 +78,7 @@ export default function RecordComments() {
       <CommentInput
         onSubmit={onSubmit}
         isLoggedIn={IsLoggedIn}
-        className="pt-3"
+        className="pt-3 border-t border-border"
       />
     </div>
   );
