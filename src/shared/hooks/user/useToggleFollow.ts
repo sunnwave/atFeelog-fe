@@ -32,12 +32,18 @@ export const useToggleFollow = () => {
   const onToggleFollow = async (followerId: string) => {
     if (!IS_NEW_API) return;
 
-    const result = await addFollow({ variables: { followerId } });
-    if (result.errors?.length) {
-      error(result.errors[0].message || "팔로우 요청에 오류가 발생했어요.");
-      throw new Error(result.errors[0].message);
+    const fallbackMessage = "팔로우 요청에 오류가 발생했어요.";
+
+    try {
+      const result = await addFollow({ variables: { followerId } });
+      if (result.errors?.length) {
+        error(result.errors[0].message || fallbackMessage);
+        return;
+      }
+      return result.data?.addFollow;
+    } catch {
+      error(fallbackMessage);
     }
-    return result.data?.addFollow;
   };
 
   return { onToggleFollow, loading };

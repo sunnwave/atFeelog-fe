@@ -49,7 +49,7 @@ export default function CommentItem({ comment }: { comment: RecordComment }) {
               onCancel={() => setIsUpdate(false)}
             />
           ) : (
-            <p className="w-full text-sm leading-relaxed text-foreground mb-2 whitespace-pre-wrap">
+            <p className="w-full text-sm leading-relaxed text-foreground whitespace-pre-wrap">
               {comment.content}
             </p>
           )}
