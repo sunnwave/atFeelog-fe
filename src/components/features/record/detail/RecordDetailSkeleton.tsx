@@ -1,114 +1,99 @@
-import { JSX, CSSProperties } from "react";
+import { Bone, CommentItemSkeleton } from "@/components/ui/feedback";
+import { cn } from "@/shared/utils/cn";
 
-function Bone({ className, style }: { className: string; style?: CSSProperties }) {
-  return <div className={`bg-muted-foreground/15 animate-pulse ${className}`} style={style} />;
-}
-
-function DateHeaderSkeleton() {
+export function HeaderSkeleton() {
   return (
-    <div className="flex items-start gap-6 p-4 border-b-[1.5px]">
-      {/* 날짜 큰 숫자 */}
-      <Bone className="w-20 h-16 shrink-0" />
-      <div className="flex-1 space-y-2 pt-1">
-        {/* 공연명 뱃지 */}
-        <Bone className="h-4 w-28" />
-        {/* 제목 */}
-        <Bone className="h-6 w-2/3" />
+    <div className="flex min-w-0 flex-col gap-3 border-b-[1.5px] bg-white p-3 lg:border-[1.5px]">
+      <div className="flex flex-wrap gap-2">
+        <Bone className="h-6 w-24" />
+        <Bone className="h-6 w-16" />
+      </div>
+      <Bone className="h-8 w-2/3" />
+      <div className="flex flex-wrap gap-2">
+        <Bone className="h-4 w-20" />
+        <Bone className="h-4 w-24" />
       </div>
     </div>
   );
 }
 
-function ProfileSkeleton({ className }: { className?: string }) {
+export function ProfileSkeleton({ className }: { className?: string }) {
   return (
-    <div className={`flex items-center p-4 gap-3 border-b-[1.5px] ${className ?? ""}`}>
-      <Bone className="w-10 h-10 rounded-full shrink-0" />
-      <div className="flex-1 space-y-1.5">
+    <div
+      className={cn(
+        "flex items-center gap-2 border-b-[1.5px] border-border lg:border-primary px-3 py-2",
+        className,
+      )}
+    >
+      <Bone className="size-8 shrink-0 rounded-full" />
+      <div className="min-w-0 flex-1 space-y-1.5">
         <Bone className="h-3.5 w-24" />
         <Bone className="h-3 w-16" />
       </div>
-      <Bone className="h-8 w-20 rounded-full shrink-0" />
-    </div>
-  );
-}
-
-function ShowInfoSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-3 p-3 border border-border">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="flex gap-2.5 items-stretch">
-          <Bone className="w-0.5 shrink-0" />
-          <div className="space-y-1.5">
-            <Bone className="h-2 w-10" />
-            <Bone className="h-3.5 w-20" />
-          </div>
-        </div>
-      ))}
+      <Bone className="h-7 w-16 shrink-0 rounded-full" />
     </div>
   );
 }
 
 function ImageStripSkeleton() {
   return (
-    <div className="flex gap-1 overflow-hidden">
-      {[240, 180, 220].map((w, i) => (
-        <Bone key={i} className={`h-[200px] shrink-0`} style={{ width: w }} />
-      ))}
+    <div className="flex h-75 gap-1 overflow-hidden lg:mt-4">
+      <Bone className="h-full w-60 shrink-0" />
+      <Bone className="h-full w-45 shrink-0" />
+      <Bone className="h-full w-55 shrink-0" />
     </div>
   );
 }
 
 function BodySkeleton() {
   return (
-    <div className="px-5 py-5 border-b border-border space-y-3">
-      {[100, 100, 100, 85, 100, 60].map((w, i) => (
-        <Bone key={i} className={`h-4`} style={{ width: `${w}%` }} />
-      ))}
+    <div className="space-y-4 border-b border-border px-2 py-3">
+      <Bone className="h-4 w-full" />
+      <Bone className="h-4 w-full" />
+      <Bone className="h-4 w-4/5" />
+      <Bone className="h-4 w-3/5" />
     </div>
   );
 }
 
-function ActionsSkeleton() {
+function LikeSkeleton() {
   return (
-    <div className="flex gap-2 p-3 border-b-[1.5px]">
-      <Bone className="flex-1 h-10" />
-      <Bone className="flex-1 h-10" />
+    <div className="flex h-9 items-center justify-end gap-2 px-3">
+      <Bone className="size-4" />
+      <Bone className="h-4 w-5" />
     </div>
   );
 }
 
 function CommentsSkeleton() {
   return (
-    <div className="p-3 space-y-5">
+    <div className="space-y-3 p-3">
       <Bone className="h-4 w-14" />
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="flex gap-3">
-          <Bone className="w-7 h-7 rounded-full shrink-0" />
-          <div className="flex-1 space-y-1.5">
-            <Bone className="h-3 w-20" />
-            <Bone className="h-3 w-full" />
-            <Bone className="h-3 w-3/4" />
-          </div>
-        </div>
-      ))}
+      <div className="space-y-4">
+        {Array.from({ length: 3 }, (_, index) => (
+          <CommentItemSkeleton key={index} />
+        ))}
+      </div>
+      <div className="border-t border-border pt-3">
+        <Bone className="h-8 w-full" />
+      </div>
     </div>
   );
 }
 
-export default function RecordDetailSkeleton(): JSX.Element {
+export default function RecordDetailSkeleton() {
   return (
-    <div className="space-y-2 w-full lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:space-y-0 lg:gap-8">
-      <article className="lg:space-y-4">
-        <DateHeaderSkeleton />
+    <div className="w-full lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-8">
+      <article>
+        <HeaderSkeleton />
         <ProfileSkeleton className="lg:hidden" />
-        <ShowInfoSkeleton />
         <ImageStripSkeleton />
         <BodySkeleton />
+        <LikeSkeleton />
       </article>
 
-      <aside className="border-t-[1.5px] lg:border-[1.5px]">
+      <aside className="border-t-[1.5px] lg:border-[1.5px] lg:bg-white">
         <ProfileSkeleton className="hidden lg:flex" />
-        <ActionsSkeleton />
         <CommentsSkeleton />
       </aside>
     </div>
