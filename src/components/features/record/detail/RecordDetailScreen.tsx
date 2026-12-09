@@ -76,24 +76,28 @@ export default function RecordDetailScreen(): JSX.Element | null {
     <div className="min-h-screen bg-background">
       <PageHeader label="Record" fallbackHref="/feelog" />
       <ResponsiveLayout
-        contentType="default"
+        contentType="wide"
         padded={false}
         className="lg:px-6 lg:py-8"
       >
-        <div className="space-y-2 w-full pb-24 lg:pb-0 lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:space-y-0 lg:gap-8">
-          <article className="lg:space-y-4">
+        <div className="w-full lg:grid lg:grid-cols-[2fr_1fr] lg:items-start lg:gap-8">
+          <article>
             <RecordDetailHeader record={record} isWriter={isWriter} />
-            {hasImages && (
-              <ImageScrollStrip images={images} className="p-2 lg:p-0" />
-            )}
-            <RecordDetailBody record={record} />
-          </article>
-          <aside className="border-t-[1.5px] lg:border-[1.5px]">
             <RecordProfile
               record={record as typeof record & { user: User }}
-              className="border-b-[1.5px] bg-white"
+              className="lg:hidden border-b-[1.5px] border-border"
             />
+            {hasImages && (
+              <ImageScrollStrip images={images} className="lg:mt-4" />
+            )}
+            <RecordDetailBody record={record} />
             <RecordActions record={record} />
+          </article>
+          <aside className="lg:bg-white border-t-[1.5px] lg:border-[1.5px]">
+            <RecordProfile
+              record={record as typeof record & { user: User }}
+              className="hidden lg:flex border-b-[1.5px]"
+            />
             <RecordComments />
           </aside>
         </div>

@@ -4,11 +4,13 @@ import { IconButton } from "@/components/ui/button/IconButton";
 import { Button } from "@/components/ui/button/Button";
 import { useRouter } from "next/router";
 import { getLoginHref } from "@/shared/utils/loginRedirect";
+import { cn } from "@/shared/utils";
 
 interface CommentInputProps {
   onSubmit: (comment: string) => void;
   placeholder?: string;
   isLoggedIn: boolean;
+  className?: string;
 }
 
 const MAX_HEIGHT = 120;
@@ -17,6 +19,7 @@ export default function CommentInput({
   onSubmit,
   placeholder = "댓글을 입력하세요...",
   isLoggedIn,
+  className,
 }: CommentInputProps) {
   const router = useRouter();
   const [comment, setComment] = useState("");
@@ -55,7 +58,12 @@ export default function CommentInput({
 
   if (!isLoggedIn) {
     return (
-      <div className="w-full pt-2 border-t border-border flex flex-1 flex-col gap-2">
+      <div
+        className={cn(
+          "w-full border-t border-border flex flex-1 flex-col gap-2",
+          className,
+        )}
+      >
         <div className="p-2 border border-border text-[12px] text-muted-foreground flex flex-1 items-center justify-between bg-surface-soft">
           로그인하면 댓글을 달 수 있어요
           <Button
@@ -72,7 +80,12 @@ export default function CommentInput({
   }
 
   return (
-    <div className="flex w-full flex-row items-start gap-2 border-t border-border pt-4">
+    <div
+      className={cn(
+        "flex w-full flex-row items-start gap-2 border-t border-border",
+        className,
+      )}
+    >
       <div
         className={`flex flex-1 items-stretch border-b transition-colors ${
           isFocused || comment ? "border-primary" : "border-border"

@@ -37,9 +37,9 @@ export default function RecordDetailHeader({
   };
 
   return (
-    <div className="flex items-start gap-2 border-b-[1.5px] bg-white p-3 lg:border-[1.5px]">
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex flex-wrap gap-2">
+    <div className="flex min-w-0 flex-col gap-3 border-b-[1.5px] bg-white p-3 lg:border-[1.5px]">
+      <div className="flex gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap gap-2">
           {record.mt20id ? (
             <Link
               href={`/shows/${record.mt20id}`}
@@ -49,7 +49,9 @@ export default function RecordDetailHeader({
                 variant="light"
                 className="h-auto min-h-6 min-w-0 max-w-full gap-1 py-0.5 hover:bg-button-solid-accent-hover-background"
               >
-                <span className="min-w-0 wrap-anywhere">{record.showName}</span>
+                <span className="min-w-0 wrap-anywhere">
+                  {record.showName}
+                </span>
                 <ExternalLink
                   aria-hidden="true"
                   className="size-3.5 shrink-0"
@@ -74,35 +76,40 @@ export default function RecordDetailHeader({
           )}
         </div>
 
-        {/* 제목 */}
-        <h1 className="text-2xl font-black leading-snug tracking-tight text-foreground wrap-anywhere">
-          {record.title}
-        </h1>
-        <div className="flex flex-wrap gap-2">
-          <span className="flex items-center gap-1 text-muted-foreground text-[11px]">
-            <Calendar className="w-3 h-3" />
-            {formatted}
-          </span>
-          {placeName && (
-            <span className="flex min-w-0 items-start gap-1 text-[11px] text-muted-foreground">
-              <MapPin aria-hidden="true" className="size-3 shrink-0" />
-              <span className="min-w-0 wrap-anywhere">{placeName}</span>
-            </span>
-          )}
-        </div>
+        {isWriter && (
+          <div data-testid="record-writer-menu" className="shrink-0">
+            <ActionMenu
+              label="기록 메뉴"
+              items={[
+                { label: "수정하기", onSelect: onEdit },
+                {
+                  label: "삭제하기",
+                  onSelect: onDelete,
+                  tone: "destructive",
+                },
+              ]}
+              icon={<Menu aria-hidden={true} />}
+            />
+          </div>
+        )}
       </div>
-      {isWriter && (
-        <div data-testid="record-writer-menu" className="shrink-0">
-          <ActionMenu
-            label="기록 메뉴"
-            items={[
-              { label: "수정하기", onSelect: onEdit },
-              { label: "삭제하기", onSelect: onDelete, tone: "destructive" },
-            ]}
-            icon={<Menu aria-hidden={true} />}
-          />
-        </div>
-      )}
+
+      {/* 제목 */}
+      <h1 className="text-2xl font-black leading-snug tracking-tight text-foreground wrap-anywhere">
+        {record.title}
+      </h1>
+      <div className="flex flex-wrap gap-2">
+        <span className="flex min-w-0 items-center gap-1 text-muted-foreground text-[11px]">
+          <Calendar className="size-3 shrink-0" />
+          <span className="min-w-0 wrap-anywhere">{formatted}</span>
+        </span>
+        {placeName && (
+          <span className="flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
+            <MapPin aria-hidden="true" className="size-3 shrink-0" />
+            <span className="min-w-0 wrap-anywhere">{placeName}</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

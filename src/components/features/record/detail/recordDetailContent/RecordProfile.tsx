@@ -25,12 +25,12 @@ export default function RecordProfile({
   return (
     <div
       className={cn(
-        ` bg-white flex flex-row items-center lg:border-b-[1.5px] p-2 lg:p-4 justify-between`,
+        `flex flex-row items-center lg:border-b-[1.5px] px-3 py-2 justify-between`,
         className,
       )}
     >
       <div className="flex flex-row gap-2 items-center">
-        <Avatar clickable user={record.user || undefined} size="md" />
+        <Avatar clickable user={record.user || undefined} size="sm" />
         <div className={`flex flex-col`}>
           <p className={` font-bold max-w-35 truncate`}>
             {record.user?.name ?? "익명"}
@@ -42,6 +42,7 @@ export default function RecordProfile({
         </div>
       </div>
       <FollowButton
+        size="sm"
         isFollowing={isConnected}
         onFollow={() => requireAuth(() => onToggleFollow(record.user.id))}
       />
