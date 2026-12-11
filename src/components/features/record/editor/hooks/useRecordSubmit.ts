@@ -32,7 +32,10 @@ export function useRecordSubmit(options: RecordSubmitOptions) {
 
     try {
       const uploadedUrls = await uploadImages(values.imageFiles);
-      const recordValues = { ...values, images: uploadedUrls };
+      const recordValues = {
+        ...values,
+        images: isUpdate ? [...values.images, ...uploadedUrls] : uploadedUrls,
+      };
       const password = me?.id || "1234";
 
       const id = recordId
