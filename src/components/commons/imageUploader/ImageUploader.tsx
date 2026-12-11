@@ -3,28 +3,34 @@ import { Upload } from "lucide-react";
 import ImagePreview from "./ImagePreview";
 import { useObjectUrlPreviews } from "@/shared/hooks/image/useObjectUrlPreviews";
 import { useImagePicker } from "@/shared/hooks/image/useImagePicker";
+import { getImageUrl } from "@/shared/utils/image";
 
 type Props = {
-  value: File[];
-  onImagesChange: (files: File[]) => void;
+  newFiles: File[];
+  existingImages?: string[];
+  onRemoveExistingImage?: (index: number) => void;
+  onNewFilesChange: (files: File[]) => void;
   maxImages?: number;
   label?: string;
 };
 
 export function ImageUploader({
-  value = [],
-  onImagesChange,
+  newFiles = [],
+  existingImages = [],
+  onRemoveExistingImage,
+  onNewFilesChange,
   maxImages = 5,
   label = "사진 추가",
 }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const previews = useObjectUrlPreviews(value);
+  const previews = useObjectUrlPreviews(newFiles);
+  const imageCount = existingImages.length + newFiles.length;
 
   const { appendFiles, removeAt } = useImagePicker({
-    value,
-    onChange: onImagesChange,
-    maxImages,
+    value: newFiles,
+    onChange: onNewFilesChange,
+    maxImages: Math.max(0, maxImages - existingImages.length),
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +42,7 @@ export function ImageUploader({
 
   return (
     <div className="w-full space-y-3">
-      {value.length < maxImages && (
+      {imageCount < maxImages && (
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -53,7 +59,7 @@ export function ImageUploader({
           <div className="text-center">
             <p className="text-sm font-medium text-foreground">{label}</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              {value.length} / {maxImages}
+              {imageCount} / {maxImages}
             </p>
           </div>
         </button>
@@ -68,14 +74,22 @@ export function ImageUploader({
         className="hidden"
       />
 
-      {previews.length > 0 && (
+      {(existingImages.length > 0 || previews.length > 0) && (
         <div className="grid grid-cols-3 gap-2">
+          {existingImages.map((path, index) => (
+            <ImagePreview
+              key={`${index}-${path}`}
+              preview={getImageUrl(path)}
+              index={index}
+              onRemove={onRemoveExistingImage && (() => onRemoveExistingImage(index))}
+            />
+          ))}
           {previews.map((preview, index) => (
             <ImagePreview
               key={preview}
               preview={preview}
-              index={index}
-              handleRemove={removeAt}
+              index={existingImages.length + index}
+              onRemove={() => removeAt(index)}
             />
           ))}
         </div>

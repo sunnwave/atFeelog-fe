@@ -1,15 +1,15 @@
 import { IconButton } from "@/components/ui/button/IconButton";
-import { Icon, X } from "lucide-react";
+import { X } from "lucide-react";
 import Image from "next/image";
 
 export default function ImagePreview({
   preview,
   index,
-  handleRemove,
+  onRemove,
 }: {
   preview: string;
   index: number;
-  handleRemove: (index: number) => void;
+  onRemove?: () => void;
 }) {
   return (
     <div
@@ -22,16 +22,19 @@ export default function ImagePreview({
         fill
         className="w-full h-full object-cover"
       />
-      <IconButton
-        aria-label="이미지 제거"
-        onClick={() => handleRemove(index)}
-        className="absolute top-2 right-2"
-        variant="solid"
-        tone="neutral"
-        shape="pill"
-      >
-        <X />
-      </IconButton>
+      {onRemove && (
+        <IconButton
+          type="button"
+          aria-label="이미지 제거"
+          onClick={onRemove}
+          className="absolute top-2 right-2"
+          variant="solid"
+          tone="primary"
+          shape="pill"
+        >
+          <X />
+        </IconButton>
+      )}
       {index === 0 && (
         <div className="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-black/60 text-white text-xs font-medium">
           대표
