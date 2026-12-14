@@ -16,6 +16,9 @@ const config: StorybookConfig = {
   viteFinal: (baseConfig) =>
     mergeConfig(baseConfig, {
       plugins: [tailwindcss()],
+      define: {
+        "process.env.NEXT_PUBLIC_API_VERSION": JSON.stringify("new"),
+      },
       optimizeDeps: {
         include: ["@apollo/client", "@apollo/client/testing", "recoil"],
       },

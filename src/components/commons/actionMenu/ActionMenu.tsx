@@ -69,7 +69,7 @@ export default function ActionMenu({
       </IconButton>
 
       {isOpen && (
-        <div className="absolute right-0 top-full z-20 mt-1 flex w-max min-w-24 flex-col border bg-card shadow-lg">
+        <div className="absolute right-0 top-full z-20 mt-1 flex w-max min-w-18 flex-col border bg-card shadow-lg">
           {items.map(({ label, onSelect, tone }) => (
             <Button
               key={label}

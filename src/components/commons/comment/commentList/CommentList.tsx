@@ -24,10 +24,10 @@ export default function CommentList({
   if (error) return <EmptyState {...ERROR_MESSAGES.comment} />;
 
   if (!isLoading && comments.length === 0)
-    return <EmptyState {...EMPTY_MESSAGES.comment} />;
+    return <EmptyState {...EMPTY_MESSAGES.comment} className="py-10" />;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {comments.map((comment) => (
         <CommentItem key={comment.id} comment={comment} />
       ))}

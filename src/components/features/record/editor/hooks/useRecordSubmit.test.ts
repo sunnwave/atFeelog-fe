@@ -27,16 +27,15 @@ vi.mock("../../write/hooks/useCreateRecord", () => ({
 vi.mock("../../update/hooks/useUpdateRecord", () => ({
   useUpdateRecord: () => ({ onUpdateRecord: mocks.updateRecord, loading: false }),
 }));
-vi.mock("@/api/adapters/record-input.adapter", () => ({
-  toUpdateBoardInput: ({ boardId }: { boardId: string }) => ({ boardId, updateBoardInput: {} }),
-}));
+vi.mock("@/api/config", () => ({ IS_NEW_API: true }));
+vi.mock("@/components/features/record", () => import("../../lib/metaBlock"));
 
 function setup(options: Parameters<typeof useRecordSubmit>[0]) {
   const { result } = renderHook(() => useRecordSubmit(options));
   return {
     saveRecord: options.mode === "write" ? mocks.createRecord : mocks.updateRecord,
-    submit: (clearDraft: () => Promise<boolean>) =>
-      result.current.onSubmitValid(RECORD_WRITE_DEFAULTS, clearDraft),
+    submit: (clearDraft: () => Promise<boolean>, values = RECORD_WRITE_DEFAULTS) =>
+      result.current.onSubmitValid(values, clearDraft),
   };
 }
 
@@ -101,6 +100,52 @@ describe.each([
     expect(mocks.success).toHaveBeenCalledOnce();
     expect(mocks.error).not.toHaveBeenCalled();
     expect(mocks.push).toHaveBeenCalledWith("/feelog/record");
+  });
+});
+
+describe("수정 시 첨부 이미지", () => {
+  const existingImages = ["existing-a.jpg", "existing-b.jpg"];
+
+  it("본문만 수정하면 기존 이미지 URL을 그대로 전송한다", async () => {
+    const { submit } = setup({ mode: "update", recordId: "existing-record" });
+    const contents = "수정된 공연 후기";
+
+    await submit(vi.fn().mockResolvedValue(true), {
+      ...RECORD_WRITE_DEFAULTS,
+      contents,
+      images: existingImages,
+    });
+
+    expect(mocks.updateRecord).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        boardId: "existing-record",
+        updateBoardInput: expect.objectContaining({
+          contents,
+          images: existingImages,
+        }),
+      }),
+    );
+  });
+
+  it("새 파일만 업로드하고 기존 URL 뒤에 새 URL을 추가한다", async () => {
+    const { submit } = setup({ mode: "update", recordId: "existing-record" });
+    const newFile = new File(["image"], "new.jpg", { type: "image/jpeg" });
+    mocks.uploadImages.mockResolvedValue(["uploaded.jpg"]);
+
+    await submit(vi.fn().mockResolvedValue(true), {
+      ...RECORD_WRITE_DEFAULTS,
+      images: existingImages,
+      imageFiles: [newFile],
+    });
+
+    expect(mocks.uploadImages).toHaveBeenCalledExactlyOnceWith([newFile]);
+    expect(mocks.updateRecord).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        updateBoardInput: expect.objectContaining({
+          images: [...existingImages, "uploaded.jpg"],
+        }),
+      }),
+    );
   });
 });
 

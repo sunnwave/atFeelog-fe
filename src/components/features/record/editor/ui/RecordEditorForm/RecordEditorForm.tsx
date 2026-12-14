@@ -42,7 +42,17 @@ export default function RecordEditorForm({
 
   const [isPlaceSearchOpen, setIsPlaceSearchOpen] = useState(false);
   const [isPerformanceSearchOpen, setIsPerformanceSearchOpen] = useState(false);
+  const existingImages = watch("images") ?? [];
   const imageFiles = watch("imageFiles") ?? [];
+
+  const removeExistingImage = (index: number) => {
+    const images = form.getValues("images");
+    form.setValue(
+      "images",
+      images.filter((_, imageIndex) => imageIndex !== index),
+      { shouldDirty: true, shouldValidate: true },
+    );
+  };
 
   return (
     <form id={formId} onSubmit={onSubmit}>
@@ -159,7 +169,12 @@ export default function RecordEditorForm({
       {/* 사진 추가 */}
       <div className="py-4 lg:px-5 lg:py-5 border-b border-foreground/15">
         <label className={fieldLabel}>사진 추가</label>
-        <ImageUploader value={imageFiles} onImagesChange={onImagesChange} />
+        <ImageUploader
+          existingImages={existingImages}
+          onRemoveExistingImage={removeExistingImage}
+          newFiles={imageFiles}
+          onNewFilesChange={onImagesChange}
+        />
       </div>
 
       {/* 후기 / 감상 */}

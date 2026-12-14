@@ -8,6 +8,8 @@ import FollowButton from "@/components/ui/button/FollowButton";
 import { useIsConnected } from "@/shared/hooks/user/useIsConnected";
 import { useToggleFollow } from "@/shared/hooks/user";
 import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
+import { loggedInUserState } from "@/shared/stores";
+import { useRecoilValue } from "recoil";
 
 type RecordWithUser = (RecordDetail | RecordSummary) & { user: User };
 
@@ -18,19 +20,21 @@ export default function RecordProfile({
   record: RecordWithUser;
   className?: string;
 }): JSX.Element {
-  const { isConnected } = useIsConnected(record.user.id);
+  const loggedInUser = useRecoilValue(loggedInUserState);
+  const isMe = loggedInUser?.id === record.user.id;
+  const { isConnected } = useIsConnected(isMe ? undefined : record.user.id);
   const { onToggleFollow } = useToggleFollow();
   const requireAuth = useRequireAuth();
 
   return (
     <div
       className={cn(
-        ` bg-white flex flex-row items-center lg:border-b-[1.5px] p-2 lg:p-4 justify-between`,
+        `flex flex-row items-center px-3 py-2 justify-between`,
         className,
       )}
     >
       <div className="flex flex-row gap-2 items-center">
-        <Avatar clickable user={record.user || undefined} size="md" />
+        <Avatar clickable user={record.user || undefined} size="sm" />
         <div className={`flex flex-col`}>
           <p className={` font-bold max-w-35 truncate`}>
             {record.user?.name ?? "익명"}
@@ -41,10 +45,13 @@ export default function RecordProfile({
           </p>
         </div>
       </div>
-      <FollowButton
-        isFollowing={isConnected}
-        onFollow={() => requireAuth(() => onToggleFollow(record.user.id))}
-      />
+      {!isMe && (
+        <FollowButton
+          size="sm"
+          isFollowing={isConnected}
+          onFollow={() => requireAuth(() => onToggleFollow(record.user.id))}
+        />
+      )}
     </div>
   );
 }

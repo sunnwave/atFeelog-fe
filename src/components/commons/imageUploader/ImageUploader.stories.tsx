@@ -12,8 +12,8 @@ const meta: Meta<typeof ImageUploader> = {
   argTypes: {
     label: { control: "text" },
     maxImages: { control: { type: "number", min: 1, max: 10, step: 1 } },
-    value: { control: false },
-    onImagesChange: { action: "onImagesChange" },
+    newFiles: { control: false },
+    onNewFilesChange: { action: "onNewFilesChange" },
   },
   decorators: [
     (Story) => (
@@ -37,13 +37,13 @@ export const Default: Story = {
   render: (args) => {
     const [files, setFiles] = useState<File[]>([]);
 
-    const onImagesChange = (next: File[]) => {
+    const onNewFilesChange = (next: File[]) => {
       setFiles(next);
-      args.onImagesChange?.(next);
+      args.onNewFilesChange?.(next);
     };
 
     return (
-      <ImageUploader {...args} value={files} onImagesChange={onImagesChange} />
+      <ImageUploader {...args} newFiles={files} onNewFilesChange={onNewFilesChange} />
     );
   },
 };
@@ -56,13 +56,13 @@ export const Max3: Story = {
   render: (args) => {
     const [files, setFiles] = useState<File[]>([]);
 
-    const onImagesChange = (next: File[]) => {
+    const onNewFilesChange = (next: File[]) => {
       setFiles(next);
-      args.onImagesChange?.(next);
+      args.onNewFilesChange?.(next);
     };
 
     return (
-      <ImageUploader {...args} value={files} onImagesChange={onImagesChange} />
+      <ImageUploader {...args} newFiles={files} onNewFilesChange={onNewFilesChange} />
     );
   },
 };
@@ -78,17 +78,17 @@ export const WithInitialOne: Story = {
       return [new File([blob], "sample.png", { type: "image/png" })];
     });
 
-    const onImagesChange = (next: File[]) => {
+    const onNewFilesChange = (next: File[]) => {
       setFiles(next);
-      args.onImagesChange?.(next);
+      args.onNewFilesChange?.(next);
     };
 
     return (
       <div className="space-y-3">
         <ImageUploader
           {...args}
-          value={files}
-          onImagesChange={onImagesChange}
+          newFiles={files}
+          onNewFilesChange={onNewFilesChange}
         />
         <p className="text-xs text-muted-foreground">
           * 실제 미리보기 이미지는 사용자가 파일을 선택해야 자연스럽게 보입니다.

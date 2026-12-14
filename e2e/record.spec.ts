@@ -130,6 +130,38 @@ test.describe.serial("기록 (E2E)", () => {
     ).toBeVisible();
   });
 
+  test("본문만 수정해도 기존 첨부 이미지가 유지됨", async ({ page }) => {
+    const initial: RecordData = {
+      title: "E2E 첨부 이미지 보존",
+      showName: "E2E 이미지 테스트 공연",
+      artistName: "E2E 아티스트",
+      showDate: "2026-01-01",
+      contents: "이미지가 첨부된 수정 전 후기입니다.",
+    };
+    createdRecordId = await createRecord(page, initial, "public/icon-192.png");
+
+    const detailUrl = `/feelog/${createdRecordId}`;
+    const photo = page.getByRole("img", { name: "이미지 1", exact: true });
+    await expect(photo).toBeVisible();
+    const originalSrc = await photo.getAttribute("src");
+    if (!originalSrc) throw new Error("기존 사진 주소 확인 실패");
+
+    await page.goto(`${detailUrl}/edit`);
+    await expect(
+      page.getByRole("img", { name: "Preview 1", exact: true }),
+    ).toBeVisible();
+
+    const updatedContents = "본문만 수정한 공연 후기입니다.";
+    await page.locator(".ProseMirror").fill(updatedContents);
+    await page.getByRole("button", { name: "수정하기", exact: true }).click();
+    await expect(page).toHaveURL(detailUrl);
+
+    await page.reload();
+    await expect(page.getByText(updatedContents, { exact: true })).toBeVisible();
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute("src", originalSrc);
+  });
+
   // ── 4. 삭제 ──────────────────────────────────────────────────────────────
 
   test("기록 삭제 후 목록에서 사라짐", async ({ page }) => {

@@ -4,21 +4,6 @@ import { JSX, useMemo, useState } from "react";
 import { stripMetaFromContents } from "../../lib";
 import { Button } from "@/components/ui/button/Button";
 
-// 줄 노트 배경: 32px 라인 높이에 맞춰 1px 선 반복
-// --border는 hex 값(#e8e8df)이므로 hsl() 래퍼 없이 var()로 직접 참조
-// 대비를 높이기 위해 --feelog-neutral-muted(#70736b)를 20% 혼합
-const LINED_PAPER_STYLE: React.CSSProperties = {
-  background: "var(--muted)",
-  backgroundImage: `repeating-linear-gradient(
-    to bottom,
-    transparent,
-    transparent 31px,
-    color-mix(in srgb, var(--muted-foreground) 20%, transparent) 31px,
-    color-mix(in srgb, var(--muted-foreground) 20%, transparent) 32px
-  )`,
-  backgroundPosition: "0 24px",
-};
-
 export default function RecordDetailBody({
   record,
 }: {
@@ -34,7 +19,7 @@ export default function RecordDetailBody({
   const shouldShowToggle = useMemo(() => body.length > 200, [body]);
 
   return (
-    <div className="px-5 py-5 border-b border-border" style={LINED_PAPER_STYLE}>
+    <div className="px-2 py-3 border-b border-border">
       <p
         dangerouslySetInnerHTML={{ __html: sanitized }}
         className={[

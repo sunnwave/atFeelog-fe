@@ -1,6 +1,5 @@
 import { RecordDetail } from "@/api/adapters/types/record";
 import { RecordSummary } from "@/api/adapters/types/record-summary";
-import { Button } from "@/components/ui/button/Button";
 import { useRequireAuth } from "@/shared/hooks/auth/useRequireAuth";
 import { useToggleRecordLike } from "@/shared/hooks/record/useToggleRecordLike";
 import { cn } from "@/shared/utils";
@@ -27,17 +26,19 @@ export default function RecordActions({
   };
 
   return (
-    <div className="flex flex-row gap-2 items-center py-2 px-3 border-b-[1.5px]">
-      <Button
-        aria-label="좋아요"
-        aria-pressed={liked}
-        variant="outline"
-        className={cn("flex-1 active:bg-transparent", liked && "text-point")}
+    <div className="flex flex-row  items-center justify-end py-2 px-3 ">
+      <button
         onClick={handleLikeClick}
+        aria-label="게시물 좋아요"
+        aria-pressed={liked}
+        className={cn(
+          `flex gap-2 items-center hover:cursor-pointer hover:text-point`,
+          liked && "text-point",
+        )}
       >
-        <Heart fill={liked ? "currentColor" : "none"} />
-        <span>{likeCount}</span>
-      </Button>
+        <Heart fill={liked ? "currentColor" : "none"} className="size-4" />
+        <span className="text-sm">{likeCount}</span>
+      </button>
     </div>
   );
 }

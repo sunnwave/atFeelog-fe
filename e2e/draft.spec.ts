@@ -15,6 +15,10 @@ const photo = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4H8oAAAOrAVWkfcZwAAAAAElFTkSuQmCC",
   "base64",
 );
+const existingPhotos = [
+  `data:image/png;base64,${photo.toString("base64")}`,
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+];
 
 function action(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true });
@@ -58,7 +62,7 @@ test.describe("기록 임시저장 (IndexedDB)", () => {
       id: recordId, _id: recordId, title: "서버 기록 제목", showName: "서버 공연명",
       artistName: "서버 아티스트", showDate: "2026-01-01", mt20id: null, writer: user.name,
       contents: "<!--META\nshowName: 서버 공연명\nartistName: 서버 아티스트\nshowDate: 2026-01-01\n-->\n\n<p>서버에 저장된 후기입니다.</p>",
-      images: [], likeCount: 0, commentCount: 0, isLiked: false, boardAddress: null,
+      images: existingPhotos, likeCount: 0, commentCount: 0, isLiked: false, boardAddress: null,
       user, createdAt: "2026-01-01", updatedAt: "2026-01-01",
     };
     const responses: Record<string, object> = {
@@ -193,6 +197,31 @@ test.describe("기록 임시저장 (IndexedDB)", () => {
     await page.goto(writePath);
     await expect(action(page, "저장하기")).toBeEnabled();
     await expect(restoreDialog(page)).toBeHidden();
+  });
+
+  test("기존 사진을 삭제한 수정 초안을 복원하면 남은 사진만 표시한다", async ({ page }) => {
+    await page.goto(editPath);
+    const firstPreview = page.getByRole("img", { name: "Preview 1", exact: true });
+    const secondPreview = page.getByRole("img", { name: "Preview 2", exact: true });
+    const removeButtons = page.getByRole("button", { name: "이미지 제거", exact: true });
+
+    await expect(firstPreview).toHaveAttribute("src", existingPhotos[0]);
+    await expect(secondPreview).toHaveAttribute("src", existingPhotos[1]);
+    await expect(action(page, "임시 저장")).toBeDisabled();
+
+    await removeButtons.first().click();
+    await expect(firstPreview).toHaveAttribute("src", existingPhotos[1]);
+    await expect(removeButtons).toHaveCount(1);
+    await expect(action(page, "임시 저장")).toBeEnabled();
+    await saveDraft(page);
+
+    await page.reload();
+    await restoreDialog(page).getByRole("button", { name: "이어서 작성" }).click();
+
+    await expect(firstPreview).toBeVisible();
+    await expect(firstPreview).toHaveAttribute("src", existingPhotos[1]);
+    await expect(secondPreview).toHaveCount(0);
+    await expect(action(page, "임시 저장")).toBeDisabled();
   });
 
   test("수정 화면에서 초안을 복원하고 최종 수정 후 삭제한다", async ({ page }) => {
