@@ -74,9 +74,13 @@ export async function fillRecordForm(page: Page, data: RecordData) {
 export async function createRecord(
   page: Page,
   data: RecordData,
+  imagePath?: string,
 ): Promise<string> {
   await page.goto("/feelog/new");
   await fillRecordForm(page, data);
+  if (imagePath) {
+    await page.locator('input[type="file"]').setInputFiles(imagePath);
+  }
   await page.getByRole("button", { name: "저장하기" }).click();
   await page.waitForURL(/\/feelog\/(?!new$|[^/]+\/edit$)[^/]+$/);
   return page.url().split("/").pop()!;
